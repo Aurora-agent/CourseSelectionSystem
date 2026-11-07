@@ -1,0 +1,12 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+{{ block.super }}
+<div class="module">
+  <h2>统计报表</h2>
+  <ul class="actionlist">
+    <li><a href="{% url 'admin:course-stats' %}">全局统计（学期 / 课程 / 教学班）</a></li>
+    <li><a href="{% url 'admin:course-top-averages' %}">平均分前 10</a></li>
+  </ul>
+</div>
+{% endblock %}

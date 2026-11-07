@@ -1,0 +1,74 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>全局统计</h1>
+
+<h2>学期选课人数</h2>
+<table class="adminlist" style="width:100%; border-collapse:collapse;">
+  <thead>
+    <tr>
+      <th>学年</th><th>学期</th><th>当前学期</th><th>教学班数</th><th>选课人数</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in semester_stats %}
+    <tr>
+      <td>{{ row.academic_year }}</td>
+      <td>{% if row.term == 1 %}秋季{% else %}春季{% endif %}</td>
+      <td>{% if row.is_current %}是{% else %}否{% endif %}</td>
+      <td>{{ row.class_count }}</td>
+      <td>{{ row.selected_count }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">暂无数据</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>课程选课人数</h2>
+<table class="adminlist" style="width:100%; border-collapse:collapse;">
+  <thead>
+    <tr>
+      <th>学年</th><th>学期</th><th>课程代码</th><th>课程名称</th><th>教学班数</th><th>选课人数</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in course_stats %}
+    <tr>
+      <td>{{ row.academic_year }}</td>
+      <td>{% if row.term == 1 %}秋季{% else %}春季{% endif %}</td>
+      <td>{{ row.course_code }}</td>
+      <td>{{ row.course_name }}</td>
+      <td>{{ row.class_count }}</td>
+      <td>{{ row.selected_count }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">暂无数据</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>教学班余量</h2>
+<table class="adminlist" style="width:100%; border-collapse:collapse;">
+  <thead>
+    <tr>
+      <th>学年</th><th>学期</th><th>教学班</th><th>容量</th><th>已选</th><th>余量</th><th>状态</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in class_stats %}
+    <tr>
+      <td>{{ row.academic_year }}</td>
+      <td>{% if row.term == 1 %}秋季{% else %}春季{% endif %}</td>
+      <td>{{ row.class_code }}</td>
+      <td>{{ row.capacity }}</td>
+      <td>{{ row.selected_count }}</td>
+      <td>{{ row.remaining }}</td>
+      <td>{{ row.status }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">暂无数据</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

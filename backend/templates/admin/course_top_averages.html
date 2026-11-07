@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>平均分前 10（全部学期，每门课取最高合格总评）</h1>
+<table class="adminlist" style="width:100%; border-collapse:collapse;">
+  <thead>
+    <tr>
+      <th>排名</th><th>学号</th><th>姓名</th><th>专业</th><th>平均分</th><th>课程数</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ row.student_no }}</td>
+      <td>{{ row.name }}</td>
+      <td>{{ row.major_name }}</td>
+      <td>{{ row.avg_score }}</td>
+      <td>{{ row.course_count }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">暂无数据</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
