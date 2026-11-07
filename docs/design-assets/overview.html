@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>五套配色方向</title>
+<style>
+*{box-sizing:border-box;}html,body{margin:0;}
+body{width:1500px;height:760px;background:#F3F1EC;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#1A1917;padding:38px 46px;}
+.head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px;}
+.head h1{font-size:40px;letter-spacing:-.04em;margin:0;}
+.head p{margin:8px 0 0;font-size:13px;opacity:.65;}
+.head .note{font-size:11px;opacity:.55;text-align:right;line-height:1.7;}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+.col{background:#fff;border:1px solid #E2DED5;border-radius:16px;padding:14px;height:500px;position:relative;overflow:hidden;}
+.col .letter{font-size:11px;letter-spacing:.14em;opacity:.55;font-family:Consolas,monospace;}
+.col h2{font-size:22px;margin:8px 0 3px;letter-spacing:-.03em;}
+.col .en{font-size:10px;letter-spacing:.08em;opacity:.5;text-transform:uppercase;}
+.col .tag{font-size:11px;line-height:1.6;opacity:.72;margin-top:10px;min-height:52px;}
+.swatches{display:flex;gap:4px;margin-top:10px;}
+.sw{width:100%;height:30px;border-radius:5px;outline:1px solid rgba(127,127,127,.35);outline-offset:-1px;}
+.sw-meta{display:flex;justify-content:space-between;font-size:8px;opacity:.5;margin-top:4px;font-family:Consolas,monospace;}
+.mini{margin-top:14px;border-radius:12px;padding:10px;background:#F8F7F3;border:1px solid #ECE8DF;}
+.mini .row{display:flex;justify-content:space-between;font-size:9px;opacity:.55;margin-bottom:7px;}
+.mini .card{border-radius:9px;padding:9px 10px;color:#fff;font-size:11px;line-height:1.35;}
+.mini .card small{display:block;opacity:.75;font-size:8px;margin-top:4px;}
+.col .style{font-size:9.5px;line-height:1.65;opacity:.6;margin-top:12px;}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px;}
+.foot{margin-top:20px;display:flex;justify-content:space-between;font-size:10px;opacity:.5;}
+</style></head><body>
+<div class="head">
+  <div><h1>五套前端配色方向</h1><p>先选气质，再谈布局；每套都包含课程色、字体与动效性格。</p></div>
+  <div class="note">截图中的课程表为 5×12 课表的局部<br>正式页面会保留完整 12 节与周次切换</div>
+</div>
+<div class="grid">
+        <div class="col" style="">
+          <div class="letter">方案 A</div>
+          <h2>纸上的学期</h2>
+          <div class="en">Paper & Clay</div>
+          <div class="tag">温暖、安静、像一本摊开的课程手帐</div>
+          <div class="swatches"><div class="sw" style="background:#FAF9F5"></div><div class="sw" style="background:#141413"></div><div class="sw" style="background:#6F6D66"></div><div class="sw" style="background:#D97757"></div><div class="sw" style="background:#A9583E"></div><div class="sw" style="background:#E3DACC"></div><div class="sw" style="background:#6A9BCC"></div><div class="sw" style="background:#788C5D"></div></div>
+          <div class="sw-meta"><span>#FAF9F5</span><span>#141413</span><span>#6F6D66</span><span style="opacity:.45">共 8 色</span></div>
+          <div class="mini" style="">
+            <div class="row"><span>第 3 周</span><span>周一</span></div>
+            <div class="card" style="background:color-mix(in srgb, var(--c) 8%, #FFFFFF);border:1px solid #A9583E55;color:#1B1A18;">数据库原理<small>李明 · 教五-302 · 1–2 节</small></div>
+            <div class="card" style="background:color-mix(in srgb, var(--c) 8%, #FFFFFF);border:1px solid #A9583E55;color:#1B1A18; margin-top:6px;opacity:.72;">操作系统<small>李明 · 教五-302 · 5–6 节</small></div>
+            <div class="card" style="background:color-mix(in srgb, var(--c) 8%, #FFFFFF);border:1px solid #A9583E55;color:#1B1A18; margin-top:6px;opacity:.48;">高等数学<small>陈强 · 教三-105 · 3–4 节</small></div>
+          </div>
+          <div class="style"><span class="dot" style="background:#A9583E"></span>编辑式排版 · 纸张质感 · 克制的陶土色<br><span class="dot" style="background:#6A9BCC"></span>180ms / 260ms / 420ms · cubic-bezier(.22,1,.36,1)<br><span class="dot" style="background:#788C5D"></span>字体：衬线标题 + 系统无衬线正文</div>
+        </div>
+        <div class="col" style="">
+          <div class="letter">方案 B</div>
+          <h2>雾面校园</h2>
+          <div class="en">Frosted Campus</div>
+          <div class="tag">有空气感、有光，但不过度炫技</div>
+          <div class="swatches"><div class="sw" style="background:#F5F5F7"></div><div class="sw" style="background:#1D1D1F"></div><div class="sw" style="background:#6E6E73"></div><div class="sw" style="background:#0071E3"></div><div class="sw" style="background:#0A84FF"></div><div class="sw" style="background:#FF9F0A"></div><div class="sw" style="background:#30D158"></div><div class="sw" style="background:#BF5AF2"></div></div>
+          <div class="sw-meta"><span>#F5F5F7</span><span>#1D1D1F</span><span>#6E6E73</span><span style="opacity:.45">共 8 色</span></div>
+          <div class="mini" style="">
+            <div class="row"><span>第 3 周</span><span>周一</span></div>
+            <div class="card" style="background:rgba(255,255,255,.58);border:1px solid #0A84FF55;color:#1B1A18;">数据库原理<small>李明 · 教五-302 · 1–2 节</small></div>
+            <div class="card" style="background:rgba(255,255,255,.58);border:1px solid #0A84FF55;color:#1B1A18; margin-top:6px;opacity:.72;">操作系统<small>李明 · 教五-302 · 5–6 节</small></div>
+            <div class="card" style="background:rgba(255,255,255,.58);border:1px solid #0A84FF55;color:#1B1A18; margin-top:6px;opacity:.48;">高等数学<small>陈强 · 教三-105 · 3–4 节</small></div>
+          </div>
+          <div class="style"><span class="dot" style="background:#0A84FF"></span>Apple 式留白 · 毛玻璃 · 轻弹簧动效<br><span class="dot" style="background:#FF9F0A"></span>220ms / 420ms / 680ms · cubic-bezier(.34,1.56,.64,1)<br><span class="dot" style="background:#30D158"></span>字体：系统无衬线 + 大字号标题</div>
+        </div>
+        <div class="col" style="">
+          <div class="letter">方案 C</div>
+          <h2>瑞士信号</h2>
+          <div class="en">Swiss Signal</div>
+          <div class="tag">像一张被设计师重新排过的课表</div>
+          <div class="swatches"><div class="sw" style="background:#F7F7F5"></div><div class="sw" style="background:#111111"></div><div class="sw" style="background:#6B6B66"></div><div class="sw" style="background:#FF4D00"></div><div class="sw" style="background:#C63A00"></div><div class="sw" style="background:#D9D9D4"></div><div class="sw" style="background:#002FA7"></div><div class="sw" style="background:#E8E8E3"></div></div>
+          <div class="sw-meta"><span>#F7F7F5</span><span>#111111</span><span>#6B6B66</span><span style="opacity:.45">共 8 色</span></div>
+          <div class="mini" style="">
+            <div class="row"><span>第 3 周</span><span>周一</span></div>
+            <div class="card" style="background:#C63A00;color:#fff;">数据库原理<small>李明 · 教五-302 · 1–2 节</small></div>
+            <div class="card" style="background:#C63A00;color:#fff; margin-top:6px;opacity:.72;">操作系统<small>李明 · 教五-302 · 5–6 节</small></div>
+            <div class="card" style="background:#C63A00;color:#fff; margin-top:6px;opacity:.48;">高等数学<small>陈强 · 教三-105 · 3–4 节</small></div>
+          </div>
+          <div class="style"><span class="dot" style="background:#C63A00"></span>网格 · 大字号 · 一个高饱和信号色<br><span class="dot" style="background:#002FA7"></span>120ms / 180ms / 260ms · cubic-bezier(.2,0,0,1)<br><span class="dot" style="background:#0F6B5C"></span>字体：Grotesk 无衬线 + 等宽数字</div>
+        </div>
+        <div class="col" style="">
+          <div class="letter">方案 D</div>
+          <h2>校园手帐</h2>
+          <div class="en">Campus Planner</div>
+          <div class="tag">把一学期排成一张愿意每天打开的贴纸页</div>
+          <div class="swatches"><div class="sw" style="background:#FFF9F0"></div><div class="sw" style="background:#2B2A28"></div><div class="sw" style="background:#7A756B"></div><div class="sw" style="background:#C77D77"></div><div class="sw" style="background:#5F7F63"></div><div class="sw" style="background:#557F9E"></div><div class="sw" style="background:#B07A1E"></div><div class="sw" style="background:#8A6A9E"></div></div>
+          <div class="sw-meta"><span>#FFF9F0</span><span>#2B2A28</span><span>#7A756B</span><span style="opacity:.45">共 8 色</span></div>
+          <div class="mini" style="">
+            <div class="row"><span>第 3 周</span><span>周一</span></div>
+            <div class="card" style="background:color-mix(in srgb, var(--c) 16%, #FFF9F0);border:1px solid #C77D7755;color:#1B1A18;">数据库原理<small>李明 · 教五-302 · 1–2 节</small></div>
+            <div class="card" style="background:color-mix(in srgb, var(--c) 16%, #FFF9F0);border:1px solid #C77D7755;color:#1B1A18; margin-top:6px;opacity:.72;">操作系统<small>李明 · 教五-302 · 5–6 节</small></div>
+            <div class="card" style="background:color-mix(in srgb, var(--c) 16%, #FFF9F0);border:1px solid #C77D7755;color:#1B1A18; margin-top:6px;opacity:.48;">高等数学<small>陈强 · 教三-105 · 3–4 节</small></div>
+          </div>
+          <div class="style"><span class="dot" style="background:#C77D77"></span>柔和粉彩 · 圆角 · 手帐贴纸感<br><span class="dot" style="background:#5F7F63"></span>240ms / 340ms / 480ms · cubic-bezier(.34,1.4,.64,1)<br><span class="dot" style="background:#557F9E"></span>字体：圆润无衬线 + 等宽数字</div>
+        </div>
+        <div class="col" style="background:#0B0D11;color:#F7F8F8;border-color:#23252A;">
+          <div class="letter">方案 E</div>
+          <h2>夜航自习室</h2>
+          <div class="en">Night Study</div>
+          <div class="tag">为晚间自习、专注和一点点科技感准备</div>
+          <div class="swatches"><div class="sw" style="background:#08090A"></div><div class="sw" style="background:#F7F8F8"></div><div class="sw" style="background:#8A8F98"></div><div class="sw" style="background:#5E6AD2"></div><div class="sw" style="background:#7C8CFF"></div><div class="sw" style="background:#E8A55A"></div><div class="sw" style="background:#5DB8A6"></div><div class="sw" style="background:#23252A"></div></div>
+          <div class="sw-meta"><span>#08090A</span><span>#F7F8F8</span><span>#8A8F98</span><span style="opacity:.45">共 8 色</span></div>
+          <div class="mini" style="background:#0F1115;border-color:#23252A;">
+            <div class="row"><span>第 3 周</span><span>周一</span></div>
+            <div class="card" style="background:#151A21;border:1px solid #7C8CFF55;color:#F7F8F8;">数据库原理<small>李明 · 教五-302 · 1–2 节</small></div>
+            <div class="card" style="background:#151A21;border:1px solid #7C8CFF55;color:#F7F8F8; margin-top:6px;opacity:.72;">操作系统<small>李明 · 教五-302 · 5–6 节</small></div>
+            <div class="card" style="background:#151A21;border:1px solid #7C8CFF55;color:#F7F8F8; margin-top:6px;opacity:.48;">高等数学<small>陈强 · 教三-105 · 3–4 节</small></div>
+          </div>
+          <div class="style"><span class="dot" style="background:#7C8CFF"></span>深色 · 低亮度层次 · 极光与微光<br><span class="dot" style="background:#E8A55A"></span>180ms / 300ms / 520ms · cubic-bezier(.22,1,.36,1)<br><span class="dot" style="background:#5DB8A6"></span>字体：系统无衬线 + 等宽数字</div>
+        </div></div>
+<div class="foot"><span>学生选课与成绩管理系统 · 前端设计提案</span><span>建议先选 1 套主方向，或指定 A 的配色 + C 的课表结构 + B 的动效</span></div>
+</body></html>

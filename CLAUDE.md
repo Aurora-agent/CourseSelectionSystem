@@ -70,7 +70,7 @@ user_docs/                作业原始要求（只读）
 - 数据库规则以 `docs/database.md` 为准；Django 层负责鉴权、事务编排、错误码映射和友好提示。
 - 接口和错误码以 `docs/api.md` 为准；新增接口先补文档。
 - 后端已可运行：Django 项目在 `backend/`，迁移与 `backend/db/schema_extra.sql` 已落地；测试命令为 `cd backend && python manage.py test tests`。
-- 前端尚未实现；不要声称前端、报告或演示已全部完成。
+- 前端视觉方向已提案（`docs/frontend-design-proposals.md`，5 套配色/动效设计板），页面尚未实现；不要声称前端、报告或演示已全部完成。
 - 前端 UI 用中文；标识符、表名、接口字段用英文。
 - 验收时按 `docs/design.md` 的“答辩演示主线”和 `docs/functional-list.md` 的异常清单逐项走一遍。
 
@@ -83,5 +83,6 @@ user_docs/                作业原始要求（只读）
 - [x] 数据库对象：9 视图、2 函数、11 触发器、EXCLUDE 约束、索引（2026-11-07）
 - [x] 种子数据与接口演示脚本（2026-11-07）
 - [x] 后端自动化测试 63 项通过（2026-11-07，`python manage.py test tests`）
+- [x] 前端视觉方向提案：5 套配色/字体/动效设计板（2026-11-07，待选定）
 - [ ] Astro 前端页面与联调
 - [ ] ER 图与项目报告（前后端全部完成后统一撰写）
