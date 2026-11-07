@@ -108,3 +108,45 @@ npx playwright@1.64.1 screenshot ...      # 与浏览器版本对齐
 
 4. **项目内放一个 `scripts/screenshot.py`**  
    自动按“系统 Chrome → Playwright venv → Edge”的顺序探测，失败时给出清晰提示，不自动安装任何东西。需要的话我可以补一个。
+
+## 6. 为什么那次 Chrome 截图 CPU 占用高
+
+不是 Chrome 本身比 Chromium 费 CPU，而是两次的任务负载和进程管理完全不同：
+
+| 那次 Chrome | 后来 Playwright + Chromium |
+|---|---|
+| 依次打开 6 个重型公网首页（Apple / Linear / Stripe / Vercel 等） | 只渲染本地静态设计板 HTML |
+| 有视频、大图、Canvas/WebGL、滚动动画 | 无网络、无视频、无复杂 JS |
+| 每页 `--virtual-time-budget=5000/6000`，会把 5–6 秒的动画与定时器快速“快进” | 只等待页面加载 + 300ms |
+| 循环启动多个 Chrome 进程，任务还被转到后台继续跑 | 一个浏览器实例、一个 page 复用 |
+| 没有隔离 `--user-data-dir`，可能和已有 Chrome 进程混在一起 | Playwright 默认使用隔离的临时 profile |
+| `--disable-gpu`，部分效果走软件渲染 | 本地简单页面，渲染负载很低 |
+
+所以用户看到的现象是真实的，但根因是“重型页面 + 虚拟时间快进 + 多进程 + 后台循环”，不是“Chrome 不如 Chromium”。
+
+下次如果要截公网参考站点：
+
+- 一次只截一个，截完立即退出；
+- 加 `--user-data-dir` 指向临时目录，避免影响用户正在使用的 Chrome；
+- 不要给重型动画站点设置很大的 `--virtual-time-budget`；
+- 能用 `curl` / WebSearch 拿到颜色和文案时，就不截图；
+- 发现 CPU 异常时，先查 `--headless` 的 Chrome 进程并停掉。
+
+## 7. 截图不限于 Chrome
+
+截图可以使用很多工具，选择取决于页面类型和需要的交互：
+
+| 工具 | 适用场景 |
+|---|---|
+| 系统 Chrome / Edge headless | 静态本地页面、一次性截图，最简单 |
+| Playwright + Chromium | 需要等待、点击、滚动、多页、视觉回归 |
+| Playwright + Firefox | 验证 Firefox 渲染差异 |
+| Playwright + WebKit | 验证 Safari/WebKit 渲染差异 |
+| Puppeteer | Node 生态的 Chromium 自动化 |
+| Firefox `--headless --screenshot` | 不想用 Chromium 时的快速静态截图 |
+| wkhtmltoimage | 老式 HTML 转图片/PDF |
+| 系统截图工具 | 截已经打开的窗口，不涉及无头浏览器 |
+
+对当前设计板来说，Chromium 是最稳的选择，因为用到了 `color-mix()`、`backdrop-filter` 等较新的 CSS；Firefox/WebKit 可能有个别差异。正式前端完成后，仍建议至少做 Chromium + Firefox 两套渲染检查。
+
+所以：**不是只能用 Chrome，也不是只能用 Chromium。** 我推荐系统 Chrome/Edge 作为“简单静态截图”的第一选择，Playwright 的 Chromium 作为“需要交互和稳定复现”的第一选择；其他引擎按兼容性测试需要再加。
