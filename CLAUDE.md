@@ -71,6 +71,7 @@ user_docs/                作业原始要求（只读）
 - 接口和错误码以 `docs/api.md` 为准；新增接口先补文档。
 - 后端已可运行：Django 项目在 `backend/`，迁移与 `backend/db/schema_extra.sql` 已落地；测试命令为 `cd backend && python manage.py test tests`。
 - 前端视觉方向已提案（`docs/frontend-design-proposals.md`，5 套配色/动效设计板），页面尚未实现；不要声称前端、报告或演示已全部完成。
+- 截图/浏览器自动化按 `docs/tooling.md`：优先系统 Chrome；Playwright 用用户 venv，不要用 `npx` 自动安装。
 - 前端 UI 用中文；标识符、表名、接口字段用英文。
 - 验收时按 `docs/design.md` 的“答辩演示主线”和 `docs/functional-list.md` 的异常清单逐项走一遍。
 
