@@ -21,6 +21,13 @@ def course_dict(course):
     }
 
 
+def section_no(class_code):
+    """从内部教学班代码中取课序号，例如 2026F-301038010-01 -> 01。"""
+    if not class_code:
+        return ""
+    return class_code.rsplit("-", 1)[-1]
+
+
 def semester_dict(semester):
     return {
         "id": semester.id,
@@ -41,6 +48,7 @@ def class_dict(teaching_class, *, selected_ids=None, selected_count=None, detail
     data = {
         "id": teaching_class.id,
         "class_code": teaching_class.class_code,
+        "section_no": section_no(teaching_class.class_code),
         "course": course_dict(teaching_class.course),
         "semester": semester_dict(teaching_class.semester),
         "teacher_name": (

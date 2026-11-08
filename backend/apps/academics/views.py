@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -24,6 +25,9 @@ class MetaView(APIView):
                         "term": semester.term,
                         "term_name": "秋季" if semester.term == 1 else "春季",
                         "is_current": semester.is_current,
+                        "select_start": timezone.localtime(semester.select_start).isoformat(),
+                        "select_end": timezone.localtime(semester.select_end).isoformat(),
+                        "drop_deadline": timezone.localtime(semester.drop_deadline).isoformat(),
                     }
                     for semester in Semester.objects.all()
                 ],

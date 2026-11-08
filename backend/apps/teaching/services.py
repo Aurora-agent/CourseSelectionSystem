@@ -14,5 +14,5 @@ def get_teacher_class(user, pk):
     if teaching_class is None:
         raise BusinessError("NOT_FOUND", "教学班不存在", 404)
     if teaching_class.teacher_id != user.teacher_id:
-        raise BusinessError("PERMISSION_DENIED", "只能访问自己的教学班", 403)
+        raise BusinessError("PERMISSION_DENIED", "只能访问自己的课程", 403)
     return teaching_class

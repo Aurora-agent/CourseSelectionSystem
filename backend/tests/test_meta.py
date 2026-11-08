@@ -28,5 +28,8 @@ class MetaViewTests(TestCase):
         self.assertEqual(data["departments"][0]["name"], "计算机学院")
         self.assertEqual(data["semesters"][0]["id"], self.semester.id)
         self.assertTrue(data["semesters"][0]["is_current"])
+        self.assertIn("select_start", data["semesters"][0])
+        self.assertIn("select_end", data["semesters"][0])
+        self.assertIn("drop_deadline", data["semesters"][0])
         self.assertEqual(data["periods"][0]["period_no"], 1)
         self.assertEqual(data["periods"][0]["start_time"], "08:00")

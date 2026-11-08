@@ -85,7 +85,10 @@ HTTP 状态：
       "academic_year": "2025-2026",
       "term": 1,
       "term_name": "秋季",
-      "is_current": true
+      "is_current": true,
+      "select_start": "2026-08-01T08:00:00+08:00",
+      "select_end": "2026-12-15T23:00:00+08:00",
+      "drop_deadline": "2026-12-10T23:00:00+08:00"
     }
   ],
   "periods": [
@@ -94,7 +97,7 @@ HTTP 状态：
 }
 ```
 
-- `departments` 用于教学班检索的开课院系筛选。
+- `departments` 用于选课页的开课学院筛选。
 - `semesters` 按学年、学期倒序，用于教师端学期筛选。
 - `periods` 按节次升序，用于 5×12 课表的节次时间标签。
 
@@ -174,6 +177,7 @@ HTTP 状态：
 {
   "id": 12,
   "class_code": "2025F-CS101-01",
+  "section_no": "01",
   "course": { "id": 5, "code": "CS101", "name": "数据库原理", "credits": 3.0 },
   "semester": { "id": 1, "academic_year": "2025-2026", "term": 1 },
   "teacher_name": "李老师",
@@ -262,7 +266,7 @@ HTTP 状态：
 
 只返回 `week_start <= week <= week_end` 的时段（传 `week` 时）。
 
-### 3.6 我的成绩
+### 3.6 成绩查询
 
 `GET /api/student/grades?semester_id=`
 
@@ -307,7 +311,7 @@ HTTP 状态：
 
 ## 4. 教师接口
 
-### 4.1 我的教学班
+### 4.1 我的课程
 
 `GET /api/teacher/classes?semester_id=`
 
@@ -541,11 +545,11 @@ HTTP 状态：
 | 路由 | 角色 | 页面 |
 |---|---|---|
 | `/login` | 公共 | 登录；成功后按角色跳转 |
-| `/student/classes` | 学生 | 教学班检索与选课；筛选、列表、选课/退课按钮 |
+| `/student/classes` | 学生 | 选课；按课程号/课程名/学院/时间筛选，列表选课/退课 |
 | `/student/timetable` | 学生 | 5×12 周课表；周次切换；课程卡片显示课程、教师、教室、周次 |
 | `/student/grades` | 学生 | 按学期查看分项、总评、是否及格、修读历史 |
 | `/student/profile` | 学生 | 个人信息 |
-| `/teacher/classes` | 教师 | 我的教学班列表；按学期筛选 |
+| `/teacher/classes` | 教师 | 我的课程列表；按学期筛选 |
 | `/teacher/classes/[id]` | 教师 | 教学班详情，四个页签：名单、成绩项、成绩录入、统计 |
 | `/teacher/timetable` | 教师 | 教师课表；显示自己的教学班 |
 | `/admin/` | 管理员 | Django Admin |

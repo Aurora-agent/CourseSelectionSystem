@@ -29,6 +29,76 @@ def aware(year, month, day, hour=0, minute=0):
     return timezone.make_aware(naive, timezone.get_current_timezone())
 
 
+# (key, 课程号, 课程名, 学分, 院系, 简介)
+COURSE_SPECS = [
+    ("DB", "301038010", "数据库原理", "3.0", "CS", "关系模型、SQL、事务、索引与数据库设计。"),
+    ("DS", "301038020", "数据结构", "3.5", "CS", "线性表、树、图与常用算法。"),
+    ("OS", "301038030", "操作系统", "3.0", "CS", "进程、内存、文件系统与并发。"),
+    ("NET", "301038040", "计算机网络", "3.0", "CS", "TCP/IP、路由、传输与应用层。"),
+    ("SE", "301038050", "软件工程", "2.5", "CS", "需求、设计、测试与项目管理。"),
+    ("CO", "301038060", "计算机组成原理", "3.5", "CS", "数据表示、CPU、存储与指令系统。"),
+    ("ALG", "301038070", "算法设计与分析", "3.0", "CS", "分治、动态规划、贪心与图算法。"),
+    ("AI", "301038080", "人工智能导论", "3.0", "CS", "搜索、知识表示与机器学习初步。"),
+    ("WEB", "301038090", "Web 应用开发", "2.5", "CS", "前后端分离、REST 与数据库访问。"),
+    ("COMP", "301038100", "编译原理", "3.0", "CS", "词法、语法、语义与代码生成。"),
+    ("ML", "301038110", "机器学习基础", "3.0", "CS", "回归、分类、聚类与模型评估。"),
+    ("SEC", "401038010", "信息安全导论", "2.5", "CYBER", "安全模型、密码学基础与风险管理。"),
+    ("CRYPTO", "401038020", "密码学基础", "3.0", "CYBER", "对称/非对称密码、哈希与协议。"),
+    ("ATK", "401038030", "网络攻防基础", "3.0", "CYBER", "常见攻击与防御、实验环境。"),
+]
+
+DEFAULT_ITEMS = [("平时", "30", 1), ("期末", "70", 2)]
+
+# (课程 key, 课序号, 教师, 容量, 排课, 成绩项)
+# 排课 tuple: (weekday, period_start, period_end, week_start, week_end, 教室 key)
+SECTION_SPECS = [
+    # 李明
+    ("DB", 1, "T001", 45, [(1, 1, 2, 1, 16, "教五-302")], [("平时", "20", 1), ("实验", "30", 2), ("期末", "50", 3)]),
+    ("OS", 1, "T001", 50, [(3, 5, 6, 1, 16, "教五-302")], DEFAULT_ITEMS),
+    ("SE", 1, "T001", 50, [(5, 3, 4, 1, 16, "教五-401")], DEFAULT_ITEMS),
+    ("WEB", 2, "T001", 40, [(2, 9, 10, 1, 16, "实验楼-机房A")], [("平时", "30", 1), ("项目", "40", 2), ("期末", "30", 3)]),
+    ("CO", 2, "T001", 50, [(4, 7, 8, 1, 16, "教三-105")], DEFAULT_ITEMS),
+    # 王芳
+    ("DB", 2, "T002", 50, [(4, 7, 8, 1, 16, "教五-401")], DEFAULT_ITEMS),
+    ("DS", 1, "T002", 2, [(1, 1, 2, 1, 16, "教五-402")], [("平时", "40", 1), ("期末", "60", 2)]),
+    ("NET", 1, "T002", 60, [(2, 3, 4, 1, 16, "教三-105")], DEFAULT_ITEMS),
+    ("ALG", 2, "T002", 50, [(3, 3, 4, 1, 16, "教三-106")], DEFAULT_ITEMS),
+    ("COMP", 2, "T002", 45, [(5, 7, 8, 1, 16, "教五-402")], DEFAULT_ITEMS),
+    ("DB", 3, "T002", 50, [(4, 1, 2, 1, 16, "教五-302")], DEFAULT_ITEMS),
+    # 陈强
+    ("ALG", 1, "T003", 60, [(2, 5, 6, 1, 16, "教三-105")], DEFAULT_ITEMS),
+    ("CO", 1, "T003", 80, [(3, 1, 2, 1, 16, "教三-105")], DEFAULT_ITEMS),
+    ("AI", 1, "T003", 60, [(4, 3, 4, 1, 16, "教三-106")], DEFAULT_ITEMS),
+    ("COMP", 1, "T003", 50, [(1, 7, 8, 1, 16, "教五-401")], DEFAULT_ITEMS),
+    ("ML", 1, "T003", 50, [(5, 1, 2, 1, 16, "教三-106")], DEFAULT_ITEMS),
+    # 赵磊
+    ("SEC", 1, "T004", 50, [(1, 5, 6, 1, 16, "教五-302")], DEFAULT_ITEMS),
+    ("CRYPTO", 1, "T004", 80, [(3, 7, 8, 1, 16, "教一-101")], DEFAULT_ITEMS),
+    ("NET", 2, "T004", 50, [(4, 5, 6, 1, 16, "教五-401")], DEFAULT_ITEMS),
+    ("ATK", 2, "T004", 40, [(2, 9, 10, 1, 16, "实验楼-机房B")], DEFAULT_ITEMS),
+    # 刘敏
+    ("ATK", 1, "T005", 45, [(2, 7, 8, 1, 16, "实验楼-机房A")], DEFAULT_ITEMS),
+    ("SEC", 2, "T005", 50, [(5, 5, 6, 1, 16, "教一-101")], DEFAULT_ITEMS),
+    ("AI", 2, "T005", 60, [(4, 1, 2, 1, 16, "教三-106")], DEFAULT_ITEMS),
+    ("ML", 2, "T005", 50, [(3, 9, 10, 1, 16, "教三-106")], DEFAULT_ITEMS),
+    ("CRYPTO", 2, "T005", 60, [(1, 9, 10, 1, 16, "教一-101")], DEFAULT_ITEMS),
+    ("DS", 2, "T005", 50, [(2, 1, 2, 1, 16, "教五-402")], DEFAULT_ITEMS),
+    ("OS", 2, "T005", 50, [(4, 9, 10, 1, 16, "教五-302")], DEFAULT_ITEMS),
+    ("WEB", 1, "T005", 45, [(5, 7, 8, 1, 16, "实验楼-机房A")], DEFAULT_ITEMS),
+]
+
+ENROLLMENT_SPECS = {
+    "2024001": [("DB", 1), ("NET", 1), ("SE", 1)],
+    "2024002": [("DS", 1), ("OS", 1)],
+    "2024003": [("DS", 1), ("AI", 1)],
+    "2024004": [("DB", 1), ("OS", 1), ("ALG", 1)],
+    "2024005": [("DB", 1), ("SE", 1)],
+    "2024006": [("AI", 1), ("ML", 1)],
+    "2024007": [("SEC", 1), ("CRYPTO", 1), ("ATK", 1)],
+    "2024008": [("NET", 1), ("CO", 1), ("WEB", 1)],
+}
+
+
 class Command(BaseCommand):
     help = "创建学生选课与成绩管理系统的演示数据"
 
@@ -48,7 +118,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING("已存在业务数据，跳过。使用 --reset 重建。"))
             return
 
-        periods = self._create_periods()
+        self._create_periods()
         departments = self._create_departments()
         majors = self._create_majors(departments)
         teachers = self._create_teachers(departments)
@@ -63,8 +133,8 @@ class Command(BaseCommand):
 
         # ---- 历史学期：张三不及格、李四合格，用于重修与 ALREADY_PASSED 演示 ----
         past_class = self._create_open_class(
-            class_code="2026S-CS101-01",
-            course=courses["CS101"],
+            class_code=self._class_code("2025S", courses["DB"].code, 1),
+            course=courses["DB"],
             semester=past,
             teacher=teachers["T001"],
             capacity=50,
@@ -102,70 +172,40 @@ class Command(BaseCommand):
                 updated_by=None,
             )
 
-        # ---- 当前学期教学班 ----
-        cs101_01 = self._create_open_class(
-            class_code="2026F-CS101-01",
-            course=courses["CS101"],
-            semester=current,
-            teacher=teachers["T001"],
-            capacity=50,
-            schedules=[(1, 1, 2, 1, 16, classrooms["教五-302"])],
-            grade_items=[("平时", "30", 1), ("期末", "70", 2)],
-        )
-        cs101_02 = self._create_open_class(
-            class_code="2026F-CS101-02",
-            course=courses["CS101"],
-            semester=current,
-            teacher=teachers["T002"],
-            capacity=50,
-            schedules=[(4, 7, 8, 1, 16, classrooms["教五-401"])],
-            grade_items=[("平时", "30", 1), ("期末", "70", 2)],
-        )
-        cs102_01 = self._create_open_class(
-            class_code="2026F-CS102-01",
-            course=courses["CS102"],
-            semester=current,
-            teacher=teachers["T002"],
-            capacity=2,
-            schedules=[(1, 1, 2, 1, 16, classrooms["教五-401"])],
-            grade_items=[("平时", "40", 1), ("期末", "60", 2)],
-        )
-        math101_01 = self._create_open_class(
-            class_code="2026F-MATH101-01",
-            course=courses["MATH101"],
-            semester=current,
-            teacher=teachers["T003"],
-            capacity=100,
-            schedules=[(1, 1, 2, 1, 16, classrooms["教三-105"])],
-            grade_items=[("平时", "20", 1), ("期中", "30", 2), ("期末", "50", 3)],
-        )
-        cs103_01 = self._create_open_class(
-            class_code="2026F-CS103-01",
-            course=courses["CS103"],
-            semester=current,
-            teacher=teachers["T001"],
-            capacity=50,
-            schedules=[(3, 5, 6, 1, 16, classrooms["教五-302"])],
-            grade_items=[("平时", "30", 1), ("期末", "70", 2)],
-        )
+        # ---- 当前学期：计算机相关课程，每个课程 1–3 个课序号 ----
+        classes = {}
+        for course_key, section, teacher_no, capacity, schedules, grade_items in SECTION_SPECS:
+            teaching_class = self._create_open_class(
+                class_code=self._class_code("2026F", courses[course_key].code, section),
+                course=courses[course_key],
+                semester=current,
+                teacher=teachers[teacher_no],
+                capacity=capacity,
+                schedules=[
+                    (weekday, start, end, week_start, week_end, classrooms[room_key])
+                    for weekday, start, end, week_start, week_end, room_key in schedules
+                ],
+                grade_items=grade_items,
+            )
+            classes[(course_key, section)] = teaching_class
 
-        # 草稿班：用于演示“缺少主讲教师/排课不能开放”和教师冲突。
+        # 草稿班：用于演示“缺少主讲教师不能开放”。
         draft_class = TeachingClass.objects.create(
-            class_code="2026F-MATH102-01",
-            course=courses["MATH102"],
+            class_code=self._class_code("2026F", courses["COMP"].code, 3),
+            course=courses["COMP"],
             semester=current,
             teacher=None,
-            capacity=60,
+            capacity=45,
             status=TeachingClass.Status.DRAFT,
         )
         ClassSchedule.objects.create(
             teaching_class=draft_class,
-            weekday=1,
-            period_start=1,
-            period_end=2,
+            weekday=4,
+            period_start=9,
+            period_end=10,
             week_start=1,
             week_end=16,
-            classroom=classrooms["教三-106"],
+            classroom=classrooms["教五-402"],
         )
         GradeItem.objects.create(
             teaching_class=draft_class,
@@ -175,64 +215,50 @@ class Command(BaseCommand):
         )
 
         # ---- 当前学期选课 ----
-        self._enroll(cs101_01, students["2024001"])  # 重修
-        self._enroll(cs101_01, students["2024004"])
-        self._enroll(cs101_01, students["2024005"])
-        self._enroll(cs103_01, students["2024004"])
-        self._enroll(cs102_01, students["2024002"])
-        self._enroll(cs102_01, students["2024003"])  # 容量 2，已满
-        self._enroll(math101_01, students["2024006"])
+        for student_no, specs in ENROLLMENT_SPECS.items():
+            for course_key, section in specs:
+                self._enroll(classes[(course_key, section)], students[student_no])
 
-        # ---- 当前学期成绩 ----
-        cs101_items = list(cs101_01.grade_items.order_by("sort_order"))
-        enroll_map = {
+        # ---- 当前学期成绩：数据库原理-01 用于演示总评计算与未录完 ----
+        db_items = list(classes[("DB", 1)].grade_items.order_by("sort_order"))
+        db_enrollments = {
             enrollment.student.student_no: enrollment
-            for enrollment in cs101_01.enrollments.filter(status="selected").select_related(
-                "student"
-            )
+            for enrollment in classes[("DB", 1)]
+            .enrollments.filter(status="selected")
+            .select_related("student")
         }
         for student_no, scores in {
-            "2024004": [Decimal("82"), Decimal("88")],
-            "2024005": [Decimal("70"), Decimal("65")],
+            "2024004": [Decimal("85"), Decimal("88"), Decimal("90")],
+            "2024005": [Decimal("75"), Decimal("70"), Decimal("68")],
             # 张三只录期末，总评保持 NULL，用于演示“未录完总评不计算”
-            "2024001": [None, Decimal("78")],
+            "2024001": [None, None, Decimal("78")],
         }.items():
-            for item, score in zip(cs101_items, scores):
+            for item, score in zip(db_items, scores):
                 if score is None:
                     continue
                 Grade.objects.create(
-                    enrollment=enroll_map[student_no],
+                    enrollment=db_enrollments[student_no],
                     grade_item=item,
                     score=score,
                     updated_by=None,
                 )
 
-        math_items = list(math101_01.grade_items.order_by("sort_order"))
-        math_enrollment = Enrollment.objects.get(
-            student=students["2024006"], teaching_class=math101_01, status="selected"
-        )
-        for item, score in zip(
-            math_items, [Decimal("90"), Decimal("85"), Decimal("88")]
-        ):
-            Grade.objects.create(
-                enrollment=math_enrollment,
-                grade_item=item,
-                score=score,
-                updated_by=None,
-            )
-
-        # 课程 CS102/CS103 留空成绩，供教师演示录入。
+        # 其余教学班留空成绩，供教师端演示成绩项/成绩录入。
         self.stdout.write(self.style.SUCCESS("演示数据生成完成。"))
         self.stdout.write("管理员：admin / admin123456")
         self.stdout.write("学生：2024001 / student123（张三，含重修历史）")
         self.stdout.write("学生：2024002 / student123（李四，历史已合格）")
-        self.stdout.write("学生：2024003 / student123（王五，当前 CS102 已满）")
+        self.stdout.write("学生：2024003 / student123（王五，当前数据结构已满）")
         self.stdout.write("学生：2024004 / student123（赵六）")
         self.stdout.write("学生：2024005 / student123（钱七）")
         self.stdout.write("学生：2024006 / student123（孙八）")
+        self.stdout.write("学生：2024007 / student123（周九）")
+        self.stdout.write("学生：2024008 / student123（吴十）")
         self.stdout.write("教师：T001 / teacher123（李明）")
         self.stdout.write("教师：T002 / teacher123（王芳）")
         self.stdout.write("教师：T003 / teacher123（陈强）")
+        self.stdout.write("教师：T004 / teacher123（赵磊）")
+        self.stdout.write("教师：T005 / teacher123（刘敏）")
 
     # ------------------------------------------------------------------
     # 基础数据
@@ -279,7 +305,7 @@ class Command(BaseCommand):
     def _create_departments(self):
         return {
             "CS": Department.objects.create(code="CS", name="计算机学院"),
-            "MATH": Department.objects.create(code="MATH", name="数学学院"),
+            "CYBER": Department.objects.create(code="CYBER", name="网络空间安全学院"),
         }
 
     def _create_majors(self, departments):
@@ -290,31 +316,30 @@ class Command(BaseCommand):
             "CS": Major.objects.create(
                 department=departments["CS"], code="CS", name="计算机科学与技术"
             ),
-            "AM": Major.objects.create(
-                department=departments["MATH"], code="AM", name="应用数学"
+            "AI": Major.objects.create(
+                department=departments["CS"], code="AI", name="人工智能"
+            ),
+            "IS": Major.objects.create(
+                department=departments["CYBER"], code="IS", name="信息安全"
             ),
         }
 
     def _create_teachers(self, departments):
+        rows = [
+            ("T001", "李明", "副教授", "CS"),
+            ("T002", "王芳", "讲师", "CS"),
+            ("T003", "陈强", "教授", "CS"),
+            ("T004", "赵磊", "副教授", "CYBER"),
+            ("T005", "刘敏", "讲师", "CYBER"),
+        ]
         return {
-            "T001": Teacher.objects.create(
-                teacher_no="T001",
-                name="李明",
-                title="副教授",
-                department=departments["CS"],
-            ),
-            "T002": Teacher.objects.create(
-                teacher_no="T002",
-                name="王芳",
-                title="讲师",
-                department=departments["CS"],
-            ),
-            "T003": Teacher.objects.create(
-                teacher_no="T003",
-                name="陈强",
-                title="教授",
-                department=departments["MATH"],
-            ),
+            number: Teacher.objects.create(
+                teacher_no=number,
+                name=name,
+                title=title,
+                department=departments[department],
+            )
+            for number, name, title, department in rows
         }
 
     def _create_students(self, majors):
@@ -324,7 +349,9 @@ class Command(BaseCommand):
             ("2024003", "王五", "M", 2024, "CS", "2024级计科1班"),
             ("2024004", "赵六", "F", 2024, "SE", "2024级软工2班"),
             ("2024005", "钱七", "M", 2024, "CS", "2024级计科1班"),
-            ("2024006", "孙八", "F", 2023, "AM", "2023级数学1班"),
+            ("2024006", "孙八", "F", 2023, "AI", "2023级人工智能1班"),
+            ("2024007", "周九", "M", 2024, "IS", "2024级信安1班"),
+            ("2024008", "吴十", "F", 2024, "CS", "2024级计科2班"),
         ]
         students = {}
         for number, name, gender, year, major, admin_class in rows:
@@ -359,41 +386,14 @@ class Command(BaseCommand):
 
     def _create_courses(self, departments):
         return {
-            "CS101": Course.objects.create(
-                code="CS101",
-                name="数据库原理",
-                credits=Decimal("3.0"),
-                department=departments["CS"],
-                description="关系模型、SQL、事务、索引与数据库设计。",
-            ),
-            "CS102": Course.objects.create(
-                code="CS102",
-                name="数据结构",
-                credits=Decimal("3.5"),
-                department=departments["CS"],
-                description="线性表、树、图与常用算法。",
-            ),
-            "CS103": Course.objects.create(
-                code="CS103",
-                name="操作系统",
-                credits=Decimal("3.0"),
-                department=departments["CS"],
-                description="进程、内存、文件系统与并发。",
-            ),
-            "MATH101": Course.objects.create(
-                code="MATH101",
-                name="高等数学",
-                credits=Decimal("5.0"),
-                department=departments["MATH"],
-                description="极限、微积分与级数。",
-            ),
-            "MATH102": Course.objects.create(
-                code="MATH102",
-                name="线性代数",
-                credits=Decimal("3.0"),
-                department=departments["MATH"],
-                description="矩阵、向量空间与线性变换。",
-            ),
+            key: Course.objects.create(
+                code=code,
+                name=name,
+                credits=Decimal(credits),
+                department=departments[department],
+                description=description,
+            )
+            for key, code, name, credits, department, description in COURSE_SPECS
         }
 
     def _create_semesters(self):
@@ -426,24 +426,30 @@ class Command(BaseCommand):
         }
 
     def _create_classrooms(self):
+        rows = [
+            ("教五-302", "教五", "302", 60),
+            ("教五-401", "教五", "401", 50),
+            ("教五-402", "教五", "402", 50),
+            ("教三-105", "教三", "105", 100),
+            ("教三-106", "教三", "106", 80),
+            ("教一-101", "教一", "101", 120),
+            ("实验楼-机房A", "实验楼", "机房A", 60),
+            ("实验楼-机房B", "实验楼", "机房B", 60),
+        ]
         return {
-            "教五-302": Classroom.objects.create(
-                building="教五", room_no="302", capacity=60
-            ),
-            "教五-401": Classroom.objects.create(
-                building="教五", room_no="401", capacity=50
-            ),
-            "教三-105": Classroom.objects.create(
-                building="教三", room_no="105", capacity=100
-            ),
-            "教三-106": Classroom.objects.create(
-                building="教三", room_no="106", capacity=80
-            ),
+            key: Classroom.objects.create(
+                building=building, room_no=room_no, capacity=capacity
+            )
+            for key, building, room_no, capacity in rows
         }
 
     # ------------------------------------------------------------------
     # 教学班与选课
     # ------------------------------------------------------------------
+    @staticmethod
+    def _class_code(term_prefix, course_code, section):
+        return f"{term_prefix}-{course_code}-{section:02d}"
+
     def _create_open_class(
         self, *, class_code, course, semester, teacher, capacity, schedules, grade_items
     ):

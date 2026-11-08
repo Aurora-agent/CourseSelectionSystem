@@ -54,6 +54,7 @@ class StudentViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["count"], 1)
         self.assertEqual(response.json()["results"][0]["class_code"], "2026F-CS101-01")
+        self.assertEqual(response.json()["results"][0]["section_no"], "01")
 
         response = self.client.get(
             f"/api/student/classes?department_id={self.department.id}"
