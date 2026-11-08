@@ -190,7 +190,7 @@ CHECK (
 | 字段 | 类型 | 空 | 默认 | 约束/说明 |
 |---|---|---|---|---|
 | id | bigint | 否 | 自增 | PK |
-| class_code | varchar(30) | 否 | | UNIQUE，例如 `2025F-CS101-01` |
+| class_code | varchar(30) | 否 | | UNIQUE，例如 `2025F-301038010-01` |
 | course_id | bigint | 否 | | FK → course(id) RESTRICT |
 | semester_id | bigint | 否 | | FK → semester(id) RESTRICT |
 | teacher_id | bigint | 是 | | FK → teacher(id) RESTRICT；主讲教师；班级置为 open 前必须非空 |

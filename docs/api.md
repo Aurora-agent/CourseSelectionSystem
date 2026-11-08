@@ -176,9 +176,9 @@ HTTP 状态：
 ```json
 {
   "id": 12,
-  "class_code": "2025F-CS101-01",
+  "class_code": "2025F-301038010-01",
   "section_no": "01",
-  "course": { "id": 5, "code": "CS101", "name": "数据库原理", "credits": 3.0 },
+  "course": { "id": 5, "code": "301038010", "name": "数据库原理", "credits": 3.0 },
   "semester": { "id": 1, "academic_year": "2025-2026", "term": 1 },
   "teacher_name": "李老师",
   "schedule": [
@@ -249,8 +249,8 @@ HTTP 状态：
   "slots": [
     {
       "teaching_class_id": 12,
-      "class_code": "2025F-CS101-01",
-      "course_code": "CS101",
+      "class_code": "2025F-301038010-01",
+      "course_code": "301038010",
       "course_name": "数据库原理",
       "teacher_name": "李老师",
       "weekday": 1,
@@ -282,8 +282,8 @@ HTTP 状态：
     {
       "enrollment_id": 88,
       "teaching_class_id": 12,
-      "class_code": "2025F-CS101-01",
-      "course": { "code": "CS101", "name": "数据库原理", "credits": 3.0 },
+      "class_code": "2025F-301038010-01",
+      "course": { "code": "301038010", "name": "数据库原理", "credits": 3.0 },
       "teacher_name": "李老师",
       "type": "normal",
       "status": "selected",
