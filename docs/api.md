@@ -66,6 +66,38 @@ HTTP 状态：
 
 教师访问教学班、成绩项、成绩时必须做对象级校验：`teaching_class.teacher_id` 必须等于当前教师。教师只能读写自己的教学班。
 
+### 1.5 基础字典
+
+`GET /api/meta`
+
+登录后的学生、教师均可访问。用于前端填充院系筛选、学期筛选和课表节次时间，避免在页面里硬编码字典。
+
+响应 200：
+
+```json
+{
+  "departments": [
+    { "id": 1, "code": "CS", "name": "计算机学院" }
+  ],
+  "semesters": [
+    {
+      "id": 1,
+      "academic_year": "2025-2026",
+      "term": 1,
+      "term_name": "秋季",
+      "is_current": true
+    }
+  ],
+  "periods": [
+    { "period_no": 1, "start_time": "08:00", "end_time": "08:45" }
+  ]
+}
+```
+
+- `departments` 用于教学班检索的开课院系筛选。
+- `semesters` 按学年、学期倒序，用于教师端学期筛选。
+- `periods` 按节次升序，用于 5×12 课表的节次时间标签。
+
 ---
 
 ## 2. 认证接口
