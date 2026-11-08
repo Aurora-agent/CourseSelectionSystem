@@ -9,6 +9,7 @@ const passwordInput = $("#password") as HTMLInputElement | null;
 const submitButton = $("#login-submit") as HTMLButtonElement | null;
 const errorBox = $("#login-error");
 const togglePassword = $("#toggle-password") as HTMLButtonElement | null;
+const passwordState = $("#password-state");
 
 function existingSessionTarget(): string | null {
   const token = getAccessToken();
@@ -53,10 +54,17 @@ function safeNext(role: Role): string {
 
 togglePassword?.addEventListener("click", () => {
   if (!passwordInput) return;
-  const showing = passwordInput.type === "text";
-  passwordInput.type = showing ? "password" : "text";
-  togglePassword.setAttribute("aria-label", showing ? "显示密码" : "隐藏密码");
-  togglePassword.setAttribute("aria-pressed", showing ? "false" : "true");
+  const nextShowing = passwordInput.type !== "text";
+  passwordInput.type = nextShowing ? "text" : "password";
+  togglePassword.setAttribute("aria-label", nextShowing ? "隐藏密码" : "显示密码");
+  togglePassword.setAttribute("aria-pressed", nextShowing ? "true" : "false");
+  togglePassword.setAttribute("title", nextShowing ? "隐藏密码" : "显示密码");
+
+  if (passwordState) {
+    passwordState.textContent = nextShowing ? "已显示" : "已隐藏";
+    passwordState.classList.toggle("is-visible", nextShowing);
+  }
+
   passwordInput.focus();
 });
 

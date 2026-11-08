@@ -114,6 +114,30 @@
   font-weight: 500;
 }
 
+.login-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.login-label-row label {
+  margin-bottom: 0;
+}
+
+.login-password-state {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.login-password-state.is-visible {
+  color: var(--accent-strong);
+}
+
 .login-input-wrap {
   position: relative;
 }
@@ -144,6 +168,18 @@
 .login-eye:hover {
   background: var(--surface-2);
   color: var(--ink-soft);
+}
+
+.login-eye .icon-eye-off {
+  display: none;
+}
+
+.login-eye[aria-pressed="true"] .icon-eye {
+  display: none;
+}
+
+.login-eye[aria-pressed="true"] .icon-eye-off {
+  display: block;
 }
 
 .login-submit {
