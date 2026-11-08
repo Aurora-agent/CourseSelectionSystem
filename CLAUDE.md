@@ -1,7 +1,7 @@
 # 学生选课与成绩管理系统
 
-> 2026 数据库课程设计（方案二）。当前阶段：**后端已实现并自测通过；前端待设计，报告最后统一撰写**。
-> 最后更新：2026-11-07
+> 2026 数据库课程设计（方案二）。当前阶段：**后端与学生/教师前端页面已实现并联调通过；报告最后统一撰写**。
+> 最后更新：2026-11-08
 
 ## 项目一句话
 
@@ -70,8 +70,9 @@ user_docs/                作业原始要求（只读）
 - 数据库规则以 `docs/database.md` 为准；Django 层负责鉴权、事务编排、错误码映射和友好提示。
 - 接口和错误码以 `docs/api.md` 为准；新增接口先补文档。
 - 后端已可运行：Django 项目在 `backend/`，迁移与 `backend/db/schema_extra.sql` 已落地；测试命令为 `cd backend && python manage.py test tests`。
-- 前端视觉方向已提案（`docs/frontend-design-proposals.md`，5 套配色/动效设计板），页面尚未实现；不要声称前端、报告或演示已全部完成。
-- 截图/浏览器自动化按 `docs/tooling.md`：优先系统 Chrome；Playwright 用用户 venv，不要用 `npx` 自动安装。
+- 前端在 `frontend/`（Astro 7 + Bootstrap 5 + Tailwind 4），运行 `cd frontend && npm run dev`，默认接口 `http://127.0.0.1:8000/api`。
+- 前端视觉方向已选定 A+C+B 并实现学生/教师页面（2026-11-08）；报告与 ER 图未完成，不要声称全部完成。
+- 截图/浏览器自动化按 `docs/tooling.md`：优先系统 Chrome；Playwright 用系统 Python 或已有 venv，不要用 `npx` 自动安装。
 - 前端 UI 用中文；标识符、表名、接口字段用英文。
 - 验收时按 `docs/design.md` 的“答辩演示主线”和 `docs/functional-list.md` 的异常清单逐项走一遍。
 
@@ -83,7 +84,7 @@ user_docs/                作业原始要求（只读）
 - [x] Django 后端：14 表模型与迁移、DRF 学生/教师接口、Django Admin（2026-11-07）
 - [x] 数据库对象：9 视图、2 函数、11 触发器、EXCLUDE 约束、索引（2026-11-07）
 - [x] 种子数据与接口演示脚本（2026-11-07）
-- [x] 后端自动化测试 63 项通过（2026-11-07，`python manage.py test tests`）
-- [x] 前端视觉方向提案：5 套配色/字体/动效设计板（2026-11-07，待选定）
-- [ ] Astro 前端页面与联调
+- [x] 后端自动化测试 65 项通过（2026-11-08，`python manage.py test tests`）
+- [x] 前端视觉方向选定 A+C+B，完成设计 token 与交互动效预览（2026-11-08）
+- [x] Astro 学生端与教师端页面、JWT 路由守卫、联调（2026-11-08）
 - [ ] ER 图与项目报告（前后端全部完成后统一撰写）
