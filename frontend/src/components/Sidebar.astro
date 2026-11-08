@@ -1,0 +1,93 @@
+---
+interface Props {
+  role: "student" | "teacher";
+  active: string;
+}
+
+const { role, active } = Astro.props;
+
+const studentItems = [
+  { key: "classes", href: "/student/classes", label: "教学班检索", icon: "book" },
+  { key: "timetable", href: "/student/timetable", label: "我的课表", icon: "calendar" },
+  { key: "grades", href: "/student/grades", label: "我的成绩", icon: "chart" },
+  { key: "profile", href: "/student/profile", label: "个人信息", icon: "user" },
+];
+
+const teacherItems = [
+  { key: "classes", href: "/teacher/classes", label: "我的教学班", icon: "book" },
+  { key: "timetable", href: "/teacher/timetable", label: "我的课表", icon: "calendar" },
+  { key: "profile", href: "/teacher/profile", label: "个人信息", icon: "user" },
+];
+
+const items = role === "student" ? studentItems : teacherItems;
+---
+
+<aside class="sidebar" data-sidebar aria-label="侧边导航">
+  <a class="brand" href={role === "student" ? "/student/classes" : "/teacher/classes"}>
+    <span class="brand-mark" aria-hidden="true">选</span>
+    <span class="brand-text">
+      <span class="brand-title">选课与成绩</span>
+      <span class="brand-sub">Course System</span>
+    </span>
+  </a>
+
+  <div class="nav-section">
+    <div class="nav-label">{role === "student" ? "学生工作台" : "教师工作台"}</div>
+    <nav aria-label="主导航">
+      <ul class="nav-list">
+        {
+          items.map((item) => (
+            <li>
+              <a
+                class:list={["nav-link-app", { "is-active": active === item.key }]}
+                href={item.href}
+                aria-current={active === item.key ? "page" : undefined}
+              >
+                {item.icon === "book" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" />
+                    <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+                  </svg>
+                )}
+                {item.icon === "calendar" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+                    <path d="M8 3v4M16 3v4M3.5 10h17" />
+                  </svg>
+                )}
+                {item.icon === "chart" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+                  </svg>
+                )}
+                {item.icon === "user" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.6" />
+                    <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+                  </svg>
+                )}
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-line">
+      <span class="user-avatar" data-user-initial aria-hidden="true">·</span>
+      <div class="user-meta">
+        <div class="user-name" data-user-name>加载中…</div>
+        <div class="user-role" data-user-role>{role === "student" ? "学生" : "教师"}</div>
+      </div>
+    </div>
+    <button class="logout-btn" type="button" data-logout>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+      </svg>
+      退出登录
+    </button>
+  </div>
+</aside>

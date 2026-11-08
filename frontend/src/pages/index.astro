@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="正在进入">
+  <main id="main" class="auth-panel" style="min-height:100vh">
+    <div class="paper-card panel" style="width:min(420px,100%);text-align:center">
+      <div class="kicker">Course Selection System</div>
+      <h1 style="font-size:28px;margin:6px 0 8px">正在进入系统…</h1>
+      <p class="page-sub" style="margin:0 auto 18px">
+        正在根据登录状态跳转到对应工作台。
+      </p>
+      <a class="btn-clay" href="/login">进入登录页</a>
+    </div>
+  </main>
+
+  <script is:inline>
+    (function () {
+      try {
+        var token = localStorage.getItem("css.access");
+        var raw = localStorage.getItem("css.user");
+        var user = raw ? JSON.parse(raw) : null;
+        if (token && user && user.role) {
+          var home =
+            user.role === "teacher"
+              ? "/teacher/classes"
+              : user.role === "admin"
+                ? "/admin/"
+                : "/student/classes";
+          window.location.replace(home);
+          return;
+        }
+      } catch (error) {
+        // 忽略损坏的本地状态，回到登录页。
+      }
+      window.location.replace("/login");
+    })();
+  </script>
+</BaseLayout>

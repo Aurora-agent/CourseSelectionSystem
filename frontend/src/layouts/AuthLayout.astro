@@ -1,0 +1,16 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<BaseLayout title={title} bodyClass="auth-body">
+  <main id="main">
+    <slot />
+  </main>
+  <div id="toast-root" class="toast-stack" aria-live="polite"></div>
+</BaseLayout>

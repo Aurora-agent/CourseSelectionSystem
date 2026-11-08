@@ -1,0 +1,80 @@
+# 学生选课与成绩管理系统 — 前端
+
+Astro 5/7 + Bootstrap 5 + Tailwind CSS 4 的学生端与教师端页面。设计基线见仓库根目录的 `docs/design.md`、`docs/api.md`；视觉方向为 A（纸上的学期）+ C（课表网格）+ B（登录页/周切换点缀）。
+
+## 1. 环境要求
+
+- Node.js 20+（当前验证环境：Node 24.15.0）
+- npm 10+（当前验证环境：npm 12.0.2）
+- 后端 Django 运行在 `http://127.0.0.1:8000`
+
+## 2. 初始化
+
+```bash
+cd frontend
+npm install
+```
+
+后端接口地址默认是 `http://127.0.0.1:8000/api`。如需修改，在 `frontend/.env` 中设置：
+
+```dotenv
+PUBLIC_API_BASE_URL=http://127.0.0.1:8000/api
+```
+
+## 3. 运行
+
+```bash
+# 终端 1：后端
+cd backend
+python manage.py runserver 0.0.0.0:8000
+
+# 终端 2：前端
+cd frontend
+npm run dev
+```
+
+- 前端：`http://127.0.0.1:4321`
+- 登录页：`http://127.0.0.1:4321/login`
+- 管理端：`http://127.0.0.1:8000/admin/`
+
+## 4. 构建与检查
+
+```bash
+npm run check    # astro check + TypeScript
+npm run build    # astro check && astro build（Node standalone SSR）
+npm run preview  # 预览构建产物
+```
+
+生产运行使用 `@astrojs/node` standalone 适配器，构建后执行 `node dist/server/entry.mjs`。
+
+## 5. 目录
+
+```text
+src/
+  layouts/          Base / Auth / App 布局
+  components/       Sidebar 等共享组件
+  lib/              API 客户端、JWT、格式化、课表渲染、token
+  pages/            路由页面
+  scripts/          页面脚本（登录、学生端、教师端）
+  styles/           设计 token、全局样式、课表与登录页样式
+public/             favicon 等静态资源
+```
+
+## 6. 认证约定
+
+- 登录调用 `POST /api/auth/login`，把 `access`、`refresh`、`user` 存在 `localStorage`。
+- 请求头带 `Authorization: Bearer <access>`；401 时用 refresh 换新 access，失败则回登录页。
+- 路由守卫在 `<head>` 内联脚本里先按 `user.role` 检查，避免未登录页面闪现。
+- 管理端不使用本前端，继续走 Django Admin 的 session 登录。
+
+## 7. 字体
+
+字体由 npm 包本地打包，不依赖外网：
+
+- `@fontsource/noto-serif-sc`：中文衬线标题
+- `@fontsource-variable/noto-sans-sc`：中文正文
+- `@fontsource-variable/jetbrains-mono`：时间、课程代码、分数
+
+## 8. 与设计资料的关系
+
+`docs/design-assets/` 里的 5 套设计板、动效预览和生成脚本是视觉参考，保持原样，不被前端构建覆盖。
