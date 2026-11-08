@@ -197,15 +197,6 @@
   display: block;
 }
 
-.login-foot {
-  margin: 18px 0 0;
-  color: var(--muted-2);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  text-align: center;
-}
-
 @media (max-width: 480px) {
   .login-page {
     padding: 24px 16px;

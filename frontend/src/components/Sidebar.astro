@@ -7,14 +7,14 @@ interface Props {
 const { role, active } = Astro.props;
 
 const studentItems = [
-  { key: "classes", href: "/student/classes", label: "教学班检索", icon: "book" },
+  { key: "classes", href: "/student/classes", label: "选课", icon: "book" },
   { key: "timetable", href: "/student/timetable", label: "我的课表", icon: "calendar" },
-  { key: "grades", href: "/student/grades", label: "我的成绩", icon: "chart" },
+  { key: "grades", href: "/student/grades", label: "成绩查询", icon: "chart" },
   { key: "profile", href: "/student/profile", label: "个人信息", icon: "user" },
 ];
 
 const teacherItems = [
-  { key: "classes", href: "/teacher/classes", label: "我的教学班", icon: "book" },
+  { key: "classes", href: "/teacher/classes", label: "我的课程", icon: "book" },
   { key: "timetable", href: "/teacher/timetable", label: "我的课表", icon: "calendar" },
   { key: "profile", href: "/teacher/profile", label: "个人信息", icon: "user" },
 ];
@@ -24,10 +24,10 @@ const items = role === "student" ? studentItems : teacherItems;
 
 <aside class="sidebar" data-sidebar aria-label="侧边导航">
   <a class="brand" href={role === "student" ? "/student/classes" : "/teacher/classes"}>
-    <span class="brand-mark" aria-hidden="true">选</span>
+    <span class="brand-mark" aria-hidden="true">教</span>
     <span class="brand-text">
-      <span class="brand-title">选课与成绩</span>
-      <span class="brand-sub">Course System</span>
+      <span class="brand-title">本科教务系统</span>
+      <span class="brand-sub">Academic Affairs</span>
     </span>
   </a>
 

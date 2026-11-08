@@ -1,6 +1,6 @@
 import { courseColor } from "./colors";
 import { escapeHtml } from "./dom";
-import { periodRange, weekdayName, weeksRange } from "./format";
+import { periodRange, sectionNo, weekdayName, weeksRange } from "./format";
 import type { MetaPeriod, TimetableSlot } from "./types";
 
 const DAYS = [1, 2, 3, 4, 5];
@@ -23,7 +23,7 @@ const DEFAULT_PERIOD_TIMES: Record<number, string> = {
 export interface TimetableOptions {
   periods?: MetaPeriod[];
   showTeacher?: boolean;
-  showClassCode?: boolean;
+  showSectionNo?: boolean;
   emptyText?: string;
 }
 
@@ -85,7 +85,7 @@ export function renderTimetable(
     const metaParts = [
       options.showTeacher ? slot.teacher_name : null,
       slot.classroom,
-      options.showClassCode ? slot.class_code : null,
+      options.showSectionNo ? `课序号 ${sectionNo(slot.class_code)}` : null,
     ].filter(Boolean);
     const meta = metaParts.join(" · ");
     const time = `${weekdayName(weekday)} ${periodRange(start, end)} · ${weeksRange(

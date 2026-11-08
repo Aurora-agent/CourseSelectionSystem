@@ -12,16 +12,19 @@ import {
 import {
   formatCredits,
   periodRange,
+  sectionNo,
+  selectionStatus,
+  selectionWindow,
   semesterName,
   statusLabel,
   statusTone,
   weekdayName,
   weeksRange,
 } from "../lib/format";
-import { loadMeta } from "../lib/meta";
+import { loadMeta, semesterText } from "../lib/meta";
 import type { Meta, PageResult, TeachingClass } from "../lib/types";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 15;
 
 const form = $("#filter-form") as HTMLFormElement | null;
 const keywordInput = $("#keyword") as HTMLInputElement | null;
@@ -29,7 +32,7 @@ const departmentSelect = $("#department") as HTMLSelectElement | null;
 const weekdaySelect = $("#weekday") as HTMLSelectElement | null;
 const periodSelect = $("#period") as HTMLSelectElement | null;
 const onlyAvailable = $("#only-available") as HTMLInputElement | null;
-const list = $("#class-list");
+const list = $("#course-list");
 const summary = $("#result-summary");
 const pager = $("#pager");
 
@@ -75,45 +78,70 @@ function syncUrl(): void {
 
 function renderLoading(): void {
   if (!list) return;
-  list.innerHTML = Array.from(
-    { length: 4 },
-    () => '<div class="paper-card skeleton skeleton-card" aria-hidden="true"></div>',
-  ).join("");
+  list.innerHTML =
+    '<div class="skeleton" style="height:260px;margin:16px" aria-hidden="true"></div>';
 }
 
 function renderEmpty(message: string): void {
   if (!list) return;
-  list.innerHTML = `<div class="empty-state"><strong>没有找到教学班</strong><p>${escapeHtml(
+  list.innerHTML = `<div class="empty-state" style="margin:16px"><strong>没有找到课程</strong><p>${escapeHtml(
     message,
   )}</p></div>`;
 }
 
-function scheduleLines(item: TeachingClass): string {
-  if (!item.schedule.length) {
-    return '<div class="schedule-line"><b>待排课</b><span>管理员尚未安排时间</span></div>';
+function renderTermBanner(meta: Meta): void {
+  const semester =
+    meta.semesters.find((row) => row.is_current) || meta.semesters[0] || null;
+  const title = $("#term-title");
+  const metaNode = $("#term-meta");
+  const badge = $("#term-status");
+
+  if (!semester) {
+    if (title) title.textContent = "未设置当前学期";
+    if (metaNode) metaNode.textContent = "";
+    return;
   }
-  return item.schedule
-    .slice(0, 3)
-    .map((slot) => {
-      const time = `${weekdayName(slot.weekday)} ${periodRange(
-        slot.period_start,
-        slot.period_end,
-      )}`;
-      const detail = `${weeksRange(slot.week_start, slot.week_end)} · ${slot.classroom}`;
-      return `<div class="schedule-line"><b>${escapeHtml(time)}</b><span>${escapeHtml(
-        detail,
-      )}</span></div>`;
-    })
-    .join("");
+
+  if (title) title.textContent = `${semesterText(semester)}学期`;
+  if (metaNode) {
+    const windowText = selectionWindow(semester);
+    metaNode.textContent = windowText ? `选课时间：${windowText}` : "";
+  }
+  if (badge) {
+    const status = selectionStatus(semester);
+    badge.textContent = status.label;
+    badge.className = `badge-soft badge-soft--${status.tone}`;
+  }
 }
 
-function renderCard(item: TeachingClass): string {
+function scheduleCell(item: TeachingClass): string {
+  if (!item.schedule.length) return '<span class="muted">待排课</span>';
+  const rows = item.schedule.slice(0, 2).map(
+    (slot) =>
+      `<div class="course-time"><b>${escapeHtml(weekdayName(slot.weekday))} ${escapeHtml(
+        periodRange(slot.period_start, slot.period_end),
+      )}</b><span>${escapeHtml(weeksRange(slot.week_start, slot.week_end))}</span></div>`,
+  );
+  if (item.schedule.length > 2) {
+    rows.push(`<div class="course-time muted">另有 ${item.schedule.length - 2} 个时段</div>`);
+  }
+  return `<div class="course-time-list">${rows.join("")}</div>`;
+}
+
+function roomCell(item: TeachingClass): string {
+  if (!item.schedule.length) return "—";
+  const rooms = Array.from(new Set(item.schedule.map((slot) => slot.classroom)));
+  return escapeHtml(rooms.join(" / "));
+}
+
+function renderRow(item: TeachingClass): string {
   const color = courseColor(item.course.code);
   const percent = item.capacity
     ? Math.min(100, Math.round((item.selected_count / item.capacity) * 100))
     : 0;
   const full = item.remaining <= 0;
   const selected = Boolean(item.selected);
+  const section = sectionNo(item.class_code, item.section_no);
 
   let badge = `<span class="badge-soft badge-soft--${statusTone(item.status)}">${escapeHtml(
     statusLabel(item.status),
@@ -128,47 +156,39 @@ function renderCard(item: TeachingClass): string {
   const selectLabel = selected ? "已选" : full ? "已满" : item.status !== "open" ? "不可选" : "选课";
 
   return `
-    <article class="class-card${selected ? " is-selected" : ""}" style="--c:${color}" data-id="${item.id}">
-      <div class="class-card__top">
-        <div class="class-card__course">
-          <div class="course-code">${escapeHtml(item.course.code)}</div>
-          <div class="course-name">${escapeHtml(item.course.name)}</div>
-          <div class="class-code">${escapeHtml(item.class_code)}</div>
+    <tr class="course-row${selected ? " is-selected" : ""}" data-id="${item.id}" style="--c:${color}">
+      <td class="course-code-cell">${escapeHtml(item.course.code)}</td>
+      <td>
+        <div class="course-name-cell">
+          <i class="course-dot" aria-hidden="true"></i>
+          <span><b>${escapeHtml(item.course.name)}</b></span>
         </div>
-        ${badge}
-      </div>
-
-      <div class="class-meta">
-        <span>${escapeHtml(item.teacher_name || "未安排教师")}</span>
-        <span>·</span>
-        <span>${escapeHtml(formatCredits(item.course.credits))} 学分</span>
-        <span>·</span>
-        <span>${escapeHtml(semesterName(item.semester))}</span>
-      </div>
-
-      <div class="class-schedule">${scheduleLines(item)}</div>
-
-      <div class="capacity-row">
-        <div class="capacity-meta">
-          <span>已选 <b>${item.selected_count}</b> / ${item.capacity}</span>
-          <span>${full ? "已满" : `余量 <b>${item.remaining}</b>`}</span>
+      </td>
+      <td class="credit-cell">${escapeHtml(formatCredits(item.course.credits))}</td>
+      <td class="section-cell">${escapeHtml(section)}</td>
+      <td>${escapeHtml(item.teacher_name || "未安排")}</td>
+      <td>${scheduleCell(item)}</td>
+      <td class="room-cell">${roomCell(item)}</td>
+      <td>
+        <div class="course-capacity">
+          <span>${item.selected_count} / ${item.capacity}</span>
+          <div class="course-capacity__bar">
+            <div class="course-capacity__fill${full ? " is-full" : ""}" style="width:${percent}%"></div>
+          </div>
         </div>
-        <div class="capacity-track" role="progressbar" aria-valuemin="0" aria-valuemax="${item.capacity}" aria-valuenow="${item.selected_count}" aria-label="选课人数">
-          <div class="capacity-fill${full ? " is-full" : ""}" style="width:${percent}%"></div>
-        </div>
-      </div>
-
-      <div class="class-actions">
+      </td>
+      <td>${badge}</td>
+      <td class="action-cell">
         ${
           selected
-            ? `<button class="btn-ghost btn-soft-danger" type="button" data-action="drop" data-id="${item.id}">退课</button>`
-            : `<button class="btn-clay" type="button" data-action="select" data-id="${item.id}" ${
+            ? `<button class="btn-ghost btn-soft-danger btn-xs" type="button" data-action="drop" data-id="${item.id}">退课</button>`
+            : `<button class="btn-clay btn-xs" type="button" data-action="select" data-id="${item.id}" ${
                 selectDisabled ? "disabled" : ""
               }>${selectLabel}</button>`
         }
-        <button class="btn-ghost grow" type="button" data-action="detail" data-id="${item.id}">查看详情</button>
-      </div>
-    </article>`;
+        <button class="link-btn" type="button" data-action="detail" data-id="${item.id}">详情</button>
+      </td>
+    </tr>`;
 }
 
 function renderList(): void {
@@ -177,13 +197,31 @@ function renderList(): void {
     renderEmpty("试试放宽筛选条件，或确认当前学期已经开放选课。");
     return;
   }
-  list.innerHTML = items.map(renderCard).join("");
+
+  list.innerHTML = `
+    <table class="table-app course-table">
+      <thead>
+        <tr>
+          <th>课程号</th>
+          <th>课程名</th>
+          <th>学分</th>
+          <th>课序号</th>
+          <th>教师</th>
+          <th>上课时间</th>
+          <th>地点</th>
+          <th>选课人数</th>
+          <th>状态</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>${items.map(renderRow).join("")}</tbody>
+    </table>`;
 }
 
 function renderSummary(): void {
   if (!summary) return;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  summary.innerHTML = `<span>共 <b>${total}</b> 个教学班 · 第 <b>${Math.min(
+  summary.innerHTML = `<span>共 <b>${total}</b> 个课序号 · 第 <b>${Math.min(
     page,
     pages,
   )}</b> / <b>${pages}</b> 页</span>`;
@@ -246,12 +284,11 @@ async function fetchClasses(): Promise<void> {
     renderPager();
   } catch (error) {
     if (seq !== requestSeq) return;
-    const message =
-      error instanceof ApiError ? error.message : "教学班加载失败，请稍后重试。";
+    const message = error instanceof ApiError ? error.message : "课程加载失败，请稍后重试。";
     renderEmpty(message);
     if (summary) summary.textContent = "加载失败";
     if (pager) pager.innerHTML = "";
-    showToast("教学班加载失败", "error", error instanceof ApiError ? error.code : undefined);
+    showToast("课程加载失败", "error", error instanceof ApiError ? error.code : undefined);
   } finally {
     if (seq === requestSeq) setBusy(false);
   }
@@ -281,11 +318,10 @@ async function selectClass(id: number, button: HTMLButtonElement): Promise<void>
 
 async function dropClass(id: number, button: HTMLButtonElement): Promise<void> {
   const item = items.find((row) => row.id === id);
+  const section = item ? sectionNo(item.class_code, item.section_no) : "";
   const confirmed = await confirmDialog({
     title: "确认退课？",
-    message: `将退出「${item?.course.name || "该教学班"}」${
-      item?.class_code ? `（${item.class_code}）` : ""
-    }。退课记录会保留，可以重新选，但必须在退课截止时间之前。`,
+    message: `将退出「${item?.course.name || "该课程"}」课序号 ${section}。退课记录会保留，可以重新选，但必须在退课截止时间之前。`,
     confirmText: "确认退课",
     cancelText: "再想想",
     danger: true,
@@ -313,6 +349,7 @@ async function dropClass(id: number, button: HTMLButtonElement): Promise<void> {
 function openDetailDialog(item: TeachingClass): void {
   const dialog = document.createElement("dialog");
   dialog.className = "app-dialog";
+  const section = sectionNo(item.class_code, item.section_no);
 
   const schedule = item.schedule.length
     ? item.schedule
@@ -329,16 +366,18 @@ function openDetailDialog(item: TeachingClass): void {
 
   dialog.innerHTML = `
     <div class="dialog-inner">
-      <div class="kicker">${escapeHtml(item.course.code)} · ${escapeHtml(item.class_code)}</div>
+      <div class="kicker">课程号 ${escapeHtml(item.course.code)} · 课序号 ${escapeHtml(section)}</div>
       <h2 class="dialog-title">${escapeHtml(item.course.name)}</h2>
       <p class="dialog-text">${escapeHtml(semesterName(item.semester))} · ${escapeHtml(
         item.teacher?.name || item.teacher_name || "未安排教师",
       )}${item.teacher?.title ? ` · ${escapeHtml(item.teacher.title)}` : ""}</p>
 
       <div class="detail-grid">
+        <dl class="detail-item"><dt>课程号</dt><dd class="mono">${escapeHtml(item.course.code)}</dd></dl>
+        <dl class="detail-item"><dt>课序号</dt><dd class="mono">${escapeHtml(section)}</dd></dl>
         <dl class="detail-item"><dt>选课人数</dt><dd>${item.selected_count} / ${item.capacity}（余量 ${item.remaining}）</dd></dl>
         <dl class="detail-item"><dt>学分</dt><dd>${escapeHtml(formatCredits(item.course.credits))}</dd></dl>
-        <dl class="detail-item"><dt>上课时间</dt><dd>${schedule}</dd></dl>
+        <dl class="detail-item" style="grid-column:1/-1"><dt>上课时间</dt><dd>${schedule}</dd></dl>
         <dl class="detail-item"><dt>状态</dt><dd>${escapeHtml(statusLabel(item.status))}${
           item.selected ? " · 已选" : ""
         }</dd></dl>
@@ -440,7 +479,7 @@ function populateMeta(meta: Meta): void {
   if (!departmentSelect) return;
   const current = departmentSelect.value;
   departmentSelect.innerHTML =
-    '<option value="">全部院系</option>' +
+    '<option value="">全部学院</option>' +
     meta.departments
       .map(
         (department) =>
@@ -462,6 +501,7 @@ async function init(): Promise<void> {
   readUrl();
   bindEvents();
   const meta = await loadMeta();
+  renderTermBanner(meta);
   populateMeta(meta);
   await fetchClasses();
 }

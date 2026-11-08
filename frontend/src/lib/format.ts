@@ -1,4 +1,4 @@
-import type { ScheduleSlot, Semester } from "./types";
+import type { MetaSemester, ScheduleSlot, Semester } from "./types";
 
 const WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
 
@@ -102,4 +102,52 @@ export function initials(name: string | null | undefined): string {
   const text = (name || "").trim();
   if (!text) return "?";
   return text.slice(0, 1);
+}
+
+export function sectionNo(
+  classCode: string | null | undefined,
+  explicit?: string | null,
+): string {
+  if (explicit) return explicit;
+  if (!classCode) return "—";
+  const parts = classCode.split("-");
+  return parts.length > 1 ? parts[parts.length - 1] : classCode;
+}
+
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Shanghai",
+  }).format(date);
+}
+
+export function selectionWindow(semester: MetaSemester | null | undefined): string {
+  if (!semester?.select_start || !semester?.select_end) return "";
+  return `${formatDateTime(semester.select_start)} 至 ${formatDateTime(semester.select_end)}`;
+}
+
+export function selectionStatus(semester: MetaSemester | null | undefined): {
+  label: string;
+  tone: "success" | "warning" | "danger" | "neutral";
+} {
+  if (!semester?.select_start || !semester?.select_end) {
+    return { label: "以通知为准", tone: "neutral" };
+  }
+  const now = Date.now();
+  const start = new Date(semester.select_start).getTime();
+  const end = new Date(semester.select_end).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end)) {
+    return { label: "以通知为准", tone: "neutral" };
+  }
+  if (now < start) return { label: "选课未开始", tone: "warning" };
+  if (now > end) return { label: "选课已结束", tone: "danger" };
+  return { label: "选课进行中", tone: "success" };
 }

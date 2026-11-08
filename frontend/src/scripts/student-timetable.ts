@@ -10,7 +10,6 @@ const weekSelect = $("#week-select") as HTMLSelectElement | null;
 const prevButton = $("#prev-week") as HTMLButtonElement | null;
 const nextButton = $("#next-week") as HTMLButtonElement | null;
 const metaLabel = $("#timetable-meta");
-const printButton = $("#print-timetable") as HTMLButtonElement | null;
 
 let week = 1;
 let requestSeq = 0;
@@ -101,8 +100,6 @@ async function init(): Promise<void> {
     week = clampWeek(week + 1);
     void load();
   });
-
-  printButton?.addEventListener("click", () => window.print());
 
   await load();
 }

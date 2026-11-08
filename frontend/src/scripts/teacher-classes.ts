@@ -5,6 +5,7 @@ import { $, escapeHtml, showToast } from "../lib/dom";
 import {
   formatCredits,
   periodRange,
+  sectionNo,
   semesterName,
   statusLabel,
   statusTone,
@@ -37,7 +38,7 @@ function renderList(items: TeachingClass[]): void {
   if (!container) return;
   if (!items.length) {
     container.innerHTML =
-      '<div class="empty-state"><strong>没有教学班</strong><p>当前筛选下没有你担任主讲教师的教学班。管理员可以在 Django Admin 中安排主讲教师。</p></div>';
+      '<div class="empty-state"><strong>没有课程</strong><p>当前筛选下没有你主讲的课程。管理员可以在 Django Admin 中安排主讲教师。</p></div>';
     return;
   }
 
@@ -53,13 +54,11 @@ function renderList(items: TeachingClass[]): void {
             <div class="teacher-class-course">
               <div class="course-code" style="color:${color}">${escapeHtml(item.course.code)}</div>
               <div class="course-name">${escapeHtml(item.course.name)}</div>
-              <div class="muted" style="font-size:10px">${escapeHtml(
-                formatCredits(item.course.credits),
-              )} 学分</div>
             </div>
           </td>
-          <td class="mono" style="font-size:10.5px;color:var(--muted)">${escapeHtml(
-            item.class_code,
+          <td class="credit-cell">${escapeHtml(formatCredits(item.course.credits))}</td>
+          <td class="mono" style="font-size:11px;color:var(--ink-soft)">${escapeHtml(
+            sectionNo(item.class_code, item.section_no),
           )}</td>
           <td style="font-size:11px;color:var(--muted)">${escapeHtml(
             semesterName(item.semester),
@@ -88,7 +87,7 @@ function renderList(items: TeachingClass[]): void {
       <table class="table-app">
         <thead>
           <tr>
-            <th>课程</th><th>教学班</th><th>学期</th><th>上课时间</th><th>人数</th><th>状态</th><th></th>
+            <th>课程</th><th>学分</th><th>课序号</th><th>学期</th><th>上课时间</th><th>人数</th><th>状态</th><th></th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
@@ -113,17 +112,17 @@ async function fetchClasses(): Promise<void> {
     );
     if (seq !== requestSeq) return;
     renderList(data.results);
-    if (summary) summary.textContent = `${data.count} 个教学班`;
+    if (summary) summary.textContent = `${data.count} 个课序号`;
   } catch (error) {
     if (seq !== requestSeq) return;
-    const message = error instanceof ApiError ? error.message : "教学班加载失败，请稍后重试。";
+    const message = error instanceof ApiError ? error.message : "课程加载失败，请稍后重试。";
     if (container) {
-      container.innerHTML = `<div class="empty-state"><strong>教学班加载失败</strong><p>${escapeHtml(
+      container.innerHTML = `<div class="empty-state"><strong>课程加载失败</strong><p>${escapeHtml(
         message,
       )}</p></div>`;
     }
     if (summary) summary.textContent = "加载失败";
-    showToast("教学班加载失败", "error", error instanceof ApiError ? error.code : undefined);
+    showToast("课程加载失败", "error", error instanceof ApiError ? error.code : undefined);
   } finally {
     if (seq === requestSeq) container?.setAttribute("aria-busy", "false");
   }

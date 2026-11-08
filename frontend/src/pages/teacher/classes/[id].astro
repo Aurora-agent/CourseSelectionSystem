@@ -4,18 +4,18 @@ import AppLayout from "../../../layouts/AppLayout.astro";
 const { id } = Astro.params;
 ---
 
-<AppLayout title="教学班详情" role="teacher" active="classes">
+<AppLayout title="课程管理" role="teacher" active="classes">
   <div id="class-detail" data-class-id={id}>
     <header class="page-head">
       <div class="page-head-copy">
-        <div class="kicker">Teacher / Class detail</div>
+        <div class="kicker">Teacher / Course detail</div>
         <div class="breadcrumb">
-          <a href="/teacher/classes">我的教学班</a>
+          <a href="/teacher/classes">我的课程</a>
           <span>/</span>
-          <span>教学班管理</span>
+          <span>课程管理</span>
         </div>
-        <h1 class="page-title" id="class-title">教学班管理</h1>
-        <p class="page-sub" id="class-subtitle">正在读取教学班信息…</p>
+        <h1 class="page-title" id="class-title">课程管理</h1>
+        <p class="page-sub" id="class-subtitle">正在读取课程信息…</p>
       </div>
       <div class="page-actions no-print">
         <a class="btn-ghost" href="/teacher/classes">返回列表</a>
@@ -29,7 +29,7 @@ const { id } = Astro.params;
     </section>
 
     <div class="detail-toolbar no-print">
-      <div class="tabbar" role="tablist" aria-label="教学班管理页签">
+      <div class="tabbar" role="tablist" aria-label="课程管理页签">
         <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="students">
           学生名单 <span class="tab-count" data-tab-count="students"></span>
         </button>
@@ -40,7 +40,7 @@ const { id } = Astro.params;
           成绩录入 <span class="tab-count" data-tab-count="grades"></span>
         </button>
         <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="stats">
-          班级统计
+          成绩统计
         </button>
       </div>
       <div id="detail-status" class="chip" aria-live="polite">正在读取…</div>

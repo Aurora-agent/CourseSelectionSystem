@@ -60,14 +60,18 @@ src/
 public/             favicon 等静态资源
 ```
 
-## 6. 认证约定
+## 6. 界面命名
+
+界面品牌为「本科教务系统」，面向学生/教师的文案使用真实教务系统叫法：**课程号**、**课序号**、**选课**、**成绩查询**。数据库与接口层仍保留 `course` / `teaching_class`，页面不展示内部 `class_code`（例如 `2026F-301038010-01`），只展示课序号 `01`。
+
+## 7. 认证约定
 
 - 登录调用 `POST /api/auth/login`，把 `access`、`refresh`、`user` 存在 `localStorage`。
 - 请求头带 `Authorization: Bearer <access>`；401 时用 refresh 换新 access，失败则回登录页。
 - 路由守卫在 `<head>` 内联脚本里先按 `user.role` 检查，避免未登录页面闪现。
 - 管理端不使用本前端，继续走 Django Admin 的 session 登录。
 
-## 7. 字体
+## 8. 字体
 
 字体由 npm 包本地打包，不依赖外网：
 
@@ -75,6 +79,6 @@ public/             favicon 等静态资源
 - `@fontsource-variable/noto-sans-sc`：中文正文
 - `@fontsource-variable/jetbrains-mono`：时间、课程代码、分数
 
-## 8. 与设计资料的关系
+## 9. 与设计资料的关系
 
 `docs/design-assets/` 里的 5 套设计板、动效预览和生成脚本是视觉参考，保持原样，不被前端构建覆盖。

@@ -237,20 +237,3 @@
     font-size: 13px;
   }
 }
-
-@media print {
-  .tt-scroll {
-    overflow: visible;
-  }
-
-  .tt-grid {
-    min-width: 0;
-    grid-template-columns: 52px repeat(5, 1fr);
-    grid-template-rows: 32px repeat(12, 42px);
-    border-color: #cfc8ba;
-  }
-
-  .tt-toolbar {
-    display: none;
-  }
-}

@@ -6,6 +6,7 @@ import {
   enrollmentTypeLabel,
   formatCredits,
   formatScore,
+  sectionNo,
   semesterName,
 } from "../lib/format";
 import { loadMeta, semesterText } from "../lib/meta";
@@ -65,7 +66,7 @@ function renderEnrollment(item: StudentEnrollmentGrade): string {
           <div class="course-code">${escapeHtml(item.course.code)}</div>
           <div class="course-name">${escapeHtml(item.course.name)}</div>
           <div class="grade-card__meta">
-            <span>${escapeHtml(item.class_code)}</span>
+            <span>课序号 ${escapeHtml(sectionNo(item.class_code))}</span>
             <span>·</span>
             <span>${escapeHtml(item.teacher_name || "未安排教师")}</span>
             <span>·</span>

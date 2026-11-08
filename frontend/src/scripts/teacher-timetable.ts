@@ -11,7 +11,6 @@ const weekSelect = $("#week-select") as HTMLSelectElement | null;
 const prevButton = $("#prev-week") as HTMLButtonElement | null;
 const nextButton = $("#next-week") as HTMLButtonElement | null;
 const metaLabel = $("#timetable-meta");
-const printButton = $("#print-timetable") as HTMLButtonElement | null;
 
 let week = 1;
 let semesters: MetaSemester[] = [];
@@ -73,7 +72,7 @@ async function load(): Promise<void> {
     if (seq !== requestSeq) return;
     renderTimetable(container, data.slots, {
       showTeacher: false,
-      showClassCode: true,
+      showSectionNo: true,
       emptyText: `第 ${week} 周没有你的课程。可以切换学期或周次。`,
     });
     updateMeta(data.semester_id, data.slots.length);
@@ -136,8 +135,6 @@ async function init(): Promise<void> {
     week = clampWeek(week + 1);
     void load();
   });
-  printButton?.addEventListener("click", () => window.print());
-
   await load();
 }
 

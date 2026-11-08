@@ -2,38 +2,48 @@
 import AppLayout from "../../layouts/AppLayout.astro";
 ---
 
-<AppLayout title="教学班检索" role="student" active="classes">
+<AppLayout title="选课" role="student" active="classes">
   <header class="page-head">
     <div class="page-head-copy">
-      <div class="kicker">Student / Classes</div>
-      <h1 class="page-title">教学班检索</h1>
-      <p class="page-sub">
-        检索本学期的教学班，完成选课与退课。
-      </p>
+      <div class="kicker">Course Selection</div>
+      <h1 class="page-title">选课</h1>
+      <p class="page-sub">按课程号或课程名检索本学期课程。</p>
     </div>
     <div class="page-actions no-print">
       <a class="btn-ghost" href="/student/timetable">查看我的课表</a>
     </div>
   </header>
 
-  <section class="paper-card panel mb-1">
-    <form id="filter-form" class="filter-bar" aria-label="教学班筛选">
+  <section id="term-banner" class="term-banner" aria-live="polite">
+    <span class="term-banner__watermark" aria-hidden="true">选</span>
+    <div class="term-banner__main">
+      <div class="term-banner__kicker">Current term</div>
+      <div class="term-banner__title" id="term-title">正在读取学期信息</div>
+      <div class="term-banner__meta" id="term-meta"></div>
+    </div>
+    <div class="term-banner__side">
+      <span id="term-status" class="badge-soft badge-soft--neutral">以通知为准</span>
+    </div>
+  </section>
+
+  <section class="paper-card panel mb-4">
+    <form id="filter-form" class="filter-bar" aria-label="课程筛选">
       <div class="filter-field filter-field--wide">
-        <label class="filter-label" for="keyword">关键词</label>
+        <label class="filter-label" for="keyword">课程号 / 课程名</label>
         <input
           id="keyword"
           name="keyword"
           class="form-control"
           type="search"
-          placeholder="课程名称或课程代码，例如 数据库 / CS101"
+          placeholder="例如 301038010 或 数据库"
           autocomplete="off"
         />
       </div>
 
       <div class="filter-field">
-        <label class="filter-label" for="department">开课院系</label>
+        <label class="filter-label" for="department">开课学院</label>
         <select id="department" name="department_id" class="form-select">
-          <option value="">全部院系</option>
+          <option value="">全部学院</option>
         </select>
       </div>
 
@@ -69,19 +79,20 @@ import AppLayout from "../../layouts/AppLayout.astro";
     </form>
   </section>
 
-  <div id="result-summary" class="result-summary" aria-live="polite">
-    <span>正在读取教学班…</span>
-  </div>
+  <section class="paper-card course-panel">
+    <div class="course-panel__head">
+      <div id="result-summary" class="result-summary" aria-live="polite">
+        <span>正在读取课程…</span>
+      </div>
+      <span class="course-panel__note">同一课程号只能选择一个课序号</span>
+    </div>
 
-  <section id="class-list" class="class-grid" aria-live="polite" aria-busy="true">
-    {
-      Array.from({ length: 4 }, () => (
-        <div class="paper-card skeleton skeleton-card" aria-hidden="true" />
-      ))
-    }
+    <div id="course-list" class="course-table-wrap" aria-live="polite" aria-busy="true">
+      <div class="skeleton" style="height:260px;margin:16px" aria-hidden="true"></div>
+    </div>
+
+    <nav id="pager" class="pager-row no-print" aria-label="分页"></nav>
   </section>
-
-  <nav id="pager" class="pager-row no-print" aria-label="分页"></nav>
 </AppLayout>
 
 <script>

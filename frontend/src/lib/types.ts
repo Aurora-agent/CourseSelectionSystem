@@ -50,6 +50,9 @@ export interface MetaSemester {
   term: number;
   term_name: string;
   is_current: boolean;
+  select_start?: string;
+  select_end?: string;
+  drop_deadline?: string;
 }
 
 export interface MetaPeriod {
@@ -98,6 +101,7 @@ export interface TeacherBrief {
 export interface TeachingClass {
   id: number;
   class_code: string;
+  section_no: string;
   course: Course;
   semester: Semester;
   teacher_name: string | null;

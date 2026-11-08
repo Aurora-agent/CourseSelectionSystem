@@ -11,6 +11,7 @@ import {
   formatPercent,
   formatScore,
   periodRange,
+  sectionNo,
   semesterName,
   statusLabel,
   weekdayName,
@@ -87,17 +88,20 @@ function renderHeader(): void {
   const subtitle = $("#class-subtitle");
   const hero = $("#class-hero");
   if (subtitle) {
-    subtitle.textContent = `${classInfo.course.name} · ${classInfo.class_code} · ${semesterName(
-      classInfo.semester,
-    )} · ${classInfo.teacher?.name || classInfo.teacher_name || "未安排教师"}`;
+    subtitle.textContent = `${classInfo.course.name} · 课序号 ${sectionNo(
+      classInfo.class_code,
+      classInfo.section_no,
+    )} · ${semesterName(classInfo.semester)} · ${
+      classInfo.teacher?.name || classInfo.teacher_name || "未安排教师"
+    }`;
   }
   if (hero) {
     hero.innerHTML = `
       <div class="class-hero">
         <div class="class-hero__main">
-          <div class="class-hero__kicker">${escapeHtml(classInfo.course.code)} · ${escapeHtml(
-            classInfo.class_code,
-          )}</div>
+          <div class="class-hero__kicker">课程号 ${escapeHtml(
+            classInfo.course.code,
+          )} · 课序号 ${escapeHtml(sectionNo(classInfo.class_code, classInfo.section_no))}</div>
           <h2 class="class-hero__name">${escapeHtml(classInfo.course.name)}</h2>
           <div class="class-hero__meta">
             <span>${escapeHtml(semesterName(classInfo.semester))}</span>
@@ -110,7 +114,7 @@ function renderHeader(): void {
           </div>
           <div class="class-hero__schedule">${scheduleChips(classInfo)}</div>
         </div>
-        <div class="class-hero__stats" aria-label="教学班概览">
+        <div class="class-hero__stats" aria-label="课程概览">
           <div class="hero-stat"><b>${classInfo.selected_count}</b><span>已选</span></div>
           <div class="hero-stat"><b>${classInfo.capacity}</b><span>容量</span></div>
           <div class="hero-stat"><b>${escapeHtml(statusLabel(classInfo.status))}</b><span>状态</span></div>
@@ -128,7 +132,7 @@ function renderStudents(): void {
   if (!target) return;
   if (!students.length) {
     target.innerHTML =
-      '<div class="empty-state"><strong>还没有学生选课</strong><p>学生通过教学班检索选课后，名单会出现在这里。</p></div>';
+      '<div class="empty-state"><strong>还没有学生选课</strong><p>学生选课后，名单会出现在这里。</p></div>';
     updateTabCounts();
     return;
   }
@@ -468,7 +472,7 @@ function renderStats(): void {
     target.innerHTML = `
       <div class="paper-card panel">
         <div class="detail-panel-head">
-          <div><h2>班级统计</h2><p>只统计总评已经生成的学生；当前还没有可统计的成绩。</p></div>
+          <div><h2>成绩统计</h2><p>只统计总评已经生成的学生；当前还没有可统计的成绩。</p></div>
         </div>
         <div class="empty-state"><strong>暂无统计数据</strong><p>至少录入一名学生的全部成绩项后，这里会出现平均分、及格率、分数段和班内排名。</p></div>
       </div>`;
@@ -808,16 +812,16 @@ async function init(): Promise<void> {
     await loadDetail();
   } catch (error) {
     const message =
-      error instanceof ApiError ? error.message : "教学班加载失败，请稍后重试。";
+      error instanceof ApiError ? error.message : "课程加载失败，请稍后重试。";
     const hero = $("#class-hero");
     if (hero) {
-      hero.innerHTML = `<div class="empty-state"><strong>教学班加载失败</strong><p>${escapeHtml(
+      hero.innerHTML = `<div class="empty-state"><strong>课程加载失败</strong><p>${escapeHtml(
         message,
-      )}</p><a class="btn-ghost" href="/teacher/classes">返回我的教学班</a></div>`;
+      )}</p><a class="btn-ghost" href="/teacher/classes">返回我的课程</a></div>`;
       hero.setAttribute("aria-busy", "false");
     }
     setStatus("加载失败");
-    showToast("教学班加载失败", "error", error instanceof ApiError ? error.code : undefined);
+    showToast("课程加载失败", "error", error instanceof ApiError ? error.code : undefined);
     return;
   }
 

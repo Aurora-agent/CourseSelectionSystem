@@ -2,14 +2,12 @@
 import AppLayout from "../../layouts/AppLayout.astro";
 ---
 
-<AppLayout title="我的教学班" role="teacher" active="classes">
+<AppLayout title="我的课程" role="teacher" active="classes">
   <header class="page-head">
     <div class="page-head-copy">
-      <div class="kicker">Teacher / Classes</div>
-      <h1 class="page-title">我的教学班</h1>
-      <p class="page-sub">
-        管理你主讲的教学班、成绩与统计。
-      </p>
+      <div class="kicker">Teacher / Courses</div>
+      <h1 class="page-title">我的课程</h1>
+      <p class="page-sub">你主讲的课程与课序号。</p>
     </div>
     <div class="page-actions no-print">
       <a class="btn-ghost" href="/teacher/timetable">查看我的课表</a>
@@ -24,7 +22,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
           <option value="">全部学期</option>
         </select>
       </div>
-      <div id="teacher-summary" class="chip" aria-live="polite">正在读取教学班…</div>
+      <div id="teacher-summary" class="chip" aria-live="polite">正在读取课程…</div>
     </div>
   </section>
 
