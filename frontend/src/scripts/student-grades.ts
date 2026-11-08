@@ -1,6 +1,6 @@
 import { ApiError, apiGet, buildQuery } from "../lib/api";
 import { requireRole } from "../lib/auth";
-import { courseColor } from "../lib/colors";
+import { courseCategoryLabel, courseColor } from "../lib/colors";
 import { $, escapeHtml, showToast } from "../lib/dom";
 import {
   enrollmentTypeLabel,
@@ -69,6 +69,8 @@ function renderEnrollment(item: StudentEnrollmentGrade): string {
             <span>课序号 ${escapeHtml(sectionNo(item.class_code))}</span>
             <span>·</span>
             <span>${escapeHtml(item.teacher_name || "未安排教师")}</span>
+            <span>·</span>
+            <span>${escapeHtml(courseCategoryLabel(item.course.code))}</span>
             <span>·</span>
             <span>${escapeHtml(formatCredits(item.course.credits))} 学分</span>
           </div>

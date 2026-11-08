@@ -39,7 +39,7 @@ function render(profile: TeacherProfile): void {
     </div>
 
     <p class="form-hint mt-4">
-      教师只能维护自己主讲教学班的成绩项与成绩；档案信息由教务管理员维护。
+      教师只能维护自己主讲课程的成绩项与成绩；档案信息由教务管理员维护。
     </p>`;
 }
 

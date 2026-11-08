@@ -1,6 +1,6 @@
 import { ApiError, apiGet, buildQuery } from "../lib/api";
 import { requireRole } from "../lib/auth";
-import { courseColor } from "../lib/colors";
+import { courseCategoryLabel, courseColor } from "../lib/colors";
 import { $, escapeHtml, showToast } from "../lib/dom";
 import {
   formatCredits,
@@ -51,9 +51,12 @@ function renderList(items: TeachingClass[]): void {
       return `
         <tr>
           <td>
-            <div class="teacher-class-course">
+            <div class="teacher-class-course" style="--c:${color}">
               <div class="course-code" style="color:${color}">${escapeHtml(item.course.code)}</div>
               <div class="course-name">${escapeHtml(item.course.name)}</div>
+              <div class="muted" style="font-size:9.5px">${escapeHtml(
+                courseCategoryLabel(item.course.code),
+              )}</div>
             </div>
           </td>
           <td class="credit-cell">${escapeHtml(formatCredits(item.course.credits))}</td>

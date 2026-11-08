@@ -140,6 +140,7 @@
   padding: 7px 9px 6px;
   overflow: hidden;
   border: 1px solid var(--line);
+  border-top: 2px solid var(--c, var(--accent));
   border-left: 4px solid var(--c, var(--accent));
   border-radius: 9px;
   background: color-mix(in srgb, var(--c, var(--accent)) 8%, #ffffff);

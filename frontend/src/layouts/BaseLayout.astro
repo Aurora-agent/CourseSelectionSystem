@@ -21,11 +21,27 @@ const { title, bodyClass = "" } = Astro.props;
       content="本科教务系统：学生选课、退课、课表、成绩查询与教师成绩管理。"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem("css.theme") === "dark") {
+            document.documentElement.dataset.theme = "dark";
+            document.documentElement.dataset.bsTheme = "dark";
+          }
+        } catch (error) {
+          // 隐私模式下忽略本地状态。
+        }
+      })();
+    </script>
     <title>{title} · 本科教务系统</title>
     <slot name="head" />
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#main">跳到主要内容</a>
     <slot />
+    <script>
+      import { initTheme } from "../lib/theme";
+      initTheme();
+    </script>
   </body>
 </html>

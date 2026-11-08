@@ -1,6 +1,6 @@
 import { ApiError, apiGet, apiPost, buildQuery } from "../lib/api";
 import { requireRole } from "../lib/auth";
-import { courseColor } from "../lib/colors";
+import { courseCategoryLabel, courseColor } from "../lib/colors";
 import {
   $,
   confirmDialog,
@@ -161,7 +161,7 @@ function renderRow(item: TeachingClass): string {
       <td>
         <div class="course-name-cell">
           <i class="course-dot" aria-hidden="true"></i>
-          <span><b>${escapeHtml(item.course.name)}</b></span>
+          <span><b>${escapeHtml(item.course.name)}</b><small>${escapeHtml(courseCategoryLabel(item.course.code))}</small></span>
         </div>
       </td>
       <td class="credit-cell">${escapeHtml(formatCredits(item.course.credits))}</td>

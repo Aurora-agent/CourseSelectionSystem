@@ -60,7 +60,7 @@ async function load(): Promise<void> {
     if (seq !== requestSeq) return;
     renderTimetable(container, data.slots, {
       showTeacher: true,
-      emptyText: `第 ${week} 周还没有课程。可以切换周次，或先去教学班检索选课。`,
+      emptyText: `第 ${week} 周还没有课程。可以切换周次，或先去选课。`,
     });
     updateMetaLabel(data.semester_id, data.slots.length);
   } catch (error) {

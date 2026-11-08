@@ -26,6 +26,31 @@
   width: min(420px, 100%);
 }
 
+.login-theme {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--muted);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.login-theme:hover {
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
 .login-brand {
   display: flex;
   align-items: center;

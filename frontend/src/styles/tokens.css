@@ -53,6 +53,10 @@
   --course-4: #c46686;
   --course-5: #b07a1e;
   --course-6: #8a6a9e;
+  --course-core: #9a3412;
+  --course-practice: #1d4ed8;
+  --course-math: #15803d;
+  --course-general: #6d28d9;
   --success: #4d6b50;
   --success-bg: #e7efe8;
   --warning: #8a6418;
@@ -91,6 +95,71 @@
   --bs-secondary-color: var(--muted);
   --bs-emphasis-color: var(--ink);
   --bs-heading-color: var(--ink);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0f1115;
+  --canvas-deep: #151a21;
+  --surface: #14171d;
+  --surface-2: #1b1f28;
+  --ink: #f5f5f4;
+  --ink-soft: #d6d3d1;
+  --muted: #9ca3af;
+  --muted-2: #6b7280;
+  --line: #262a34;
+  --line-strong: #374151;
+  --clay: #ea580c;
+  --accent: #ea580c;
+  --accent-strong: #fb923c;
+  --accent-soft: #2c1a12;
+  --sky: #60a5fa;
+  --olive: #4ade80;
+  --fig: #f472b6;
+  --amber: #fbbf24;
+  --lilac: #a78bfa;
+  --course-core: #ea580c;
+  --course-practice: #3b82f6;
+  --course-math: #22c55e;
+  --course-general: #8b5cf6;
+  --success: #86efac;
+  --success-bg: #11221a;
+  --warning: #fbbf24;
+  --warning-bg: #2a2111;
+  --danger: #fca5a5;
+  --danger-bg: #2c1215;
+  --info: #93c5fd;
+  --info-bg: #131c2e;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px -16px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 16px 34px -26px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 30px 70px -45px rgba(0, 0, 0, 0.8);
+
+  --bs-body-bg: var(--canvas);
+  --bs-body-color: var(--ink);
+  --bs-border-color: var(--line);
+  --bs-primary: var(--accent);
+  --bs-primary-rgb: 234, 88, 12;
+  --bs-link-color: var(--accent-strong);
+  --bs-link-hover-color: var(--accent);
+  --bs-secondary-color: var(--muted);
+  --bs-emphasis-color: var(--ink);
+  --bs-heading-color: var(--ink);
+
+  --color-canvas: #0f1115;
+  --color-canvas-deep: #151a21;
+  --color-surface: #14171d;
+  --color-surface-2: #1b1f28;
+  --color-ink: #f5f5f4;
+  --color-ink-soft: #d6d3d1;
+  --color-muted: #9ca3af;
+  --color-muted-2: #6b7280;
+  --color-line: #262a34;
+  --color-line-strong: #374151;
+  --color-accent: #ea580c;
+  --color-accent-strong: #fb923c;
+  --color-accent-soft: #2c1a12;
+  --color-success: #86efac;
+  --color-danger: #fca5a5;
 }
 
 .btn-primary {
