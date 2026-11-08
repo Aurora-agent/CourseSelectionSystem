@@ -1,0 +1,69 @@
+---
+import AppLayout from "../../../layouts/AppLayout.astro";
+
+const { id } = Astro.params;
+---
+
+<AppLayout title="教学班详情" role="teacher" active="classes">
+  <div id="class-detail" data-class-id={id}>
+    <header class="page-head">
+      <div class="page-head-copy">
+        <div class="kicker">Teacher / Class detail</div>
+        <div class="breadcrumb">
+          <a href="/teacher/classes">我的教学班</a>
+          <span>/</span>
+          <span>教学班管理</span>
+        </div>
+        <h1 class="page-title" id="class-title">教学班管理</h1>
+        <p class="page-sub" id="class-subtitle">正在读取教学班信息…</p>
+      </div>
+      <div class="page-actions no-print">
+        <a class="btn-ghost" href="/teacher/classes">返回列表</a>
+      </div>
+    </header>
+
+    <section id="class-hero" class="paper-card panel" aria-live="polite" aria-busy="true">
+      <div class="skeleton skeleton-line" style="width:24%" aria-hidden="true"></div>
+      <div class="skeleton skeleton-line" style="width:52%;height:26px" aria-hidden="true"></div>
+      <div class="skeleton skeleton-line" style="width:76%" aria-hidden="true"></div>
+    </section>
+
+    <div class="detail-toolbar no-print">
+      <div class="tabbar" role="tablist" aria-label="教学班管理页签">
+        <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="students">
+          学生名单 <span class="tab-count" data-tab-count="students"></span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="items">
+          成绩项 <span class="tab-count" data-tab-count="items"></span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="grades">
+          成绩录入 <span class="tab-count" data-tab-count="grades"></span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="stats">
+          班级统计
+        </button>
+      </div>
+      <div id="detail-status" class="chip" aria-live="polite">正在读取…</div>
+    </div>
+
+    <section data-panel="students" aria-live="polite">
+      <div class="paper-card skeleton" style="height:220px" aria-hidden="true"></div>
+    </section>
+
+    <section data-panel="items" hidden aria-live="polite">
+      <div class="paper-card skeleton" style="height:220px" aria-hidden="true"></div>
+    </section>
+
+    <section data-panel="grades" hidden aria-live="polite">
+      <div class="paper-card skeleton" style="height:260px" aria-hidden="true"></div>
+    </section>
+
+    <section data-panel="stats" hidden aria-live="polite">
+      <div class="paper-card skeleton" style="height:260px" aria-hidden="true"></div>
+    </section>
+  </div>
+</AppLayout>
+
+<script>
+  import "../../../scripts/teacher-class-detail";
+</script>

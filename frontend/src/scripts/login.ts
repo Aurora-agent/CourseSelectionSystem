@@ -60,16 +60,6 @@ togglePassword?.addEventListener("click", () => {
   passwordInput.focus();
 });
 
-document.querySelectorAll<HTMLButtonElement>("[data-demo-username]").forEach((button) => {
-  button.addEventListener("click", () => {
-    if (!usernameInput || !passwordInput) return;
-    usernameInput.value = button.dataset.demoUsername || "";
-    passwordInput.value = button.dataset.demoPassword || "";
-    clearError();
-    passwordInput.focus();
-  });
-});
-
 usernameInput?.addEventListener("input", clearError);
 passwordInput?.addEventListener("input", clearError);
 

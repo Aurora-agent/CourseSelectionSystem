@@ -1,0 +1,23 @@
+---
+import AppLayout from "../../layouts/AppLayout.astro";
+---
+
+<AppLayout title="个人信息" role="teacher" active="profile">
+  <header class="page-head">
+    <div class="page-head-copy">
+      <div class="kicker">Teacher / Profile</div>
+      <h1 class="page-title">个人信息</h1>
+      <p class="page-sub">你的教师档案与账号信息。</p>
+    </div>
+  </header>
+
+  <section id="profile-card" class="paper-card panel" aria-live="polite" aria-busy="true">
+    <div class="skeleton skeleton-line" style="width:36%" aria-hidden="true"></div>
+    <div class="skeleton skeleton-line" style="width:56%;height:28px" aria-hidden="true"></div>
+    <div class="skeleton skeleton-line" style="width:80%" aria-hidden="true"></div>
+  </section>
+</AppLayout>
+
+<script>
+  import "../../scripts/teacher-profile";
+</script>

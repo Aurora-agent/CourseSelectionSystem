@@ -12,7 +12,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @import "./tokens.css";
-@import "./base.css";
-@import "./components.css";
-@import "./timetable.css";
-@import "./login.css";
+@import "./base.css" layer(base);
+@import "./components.css" layer(components);
+@import "./timetable.css" layer(components);
+@import "./login.css" layer(components);

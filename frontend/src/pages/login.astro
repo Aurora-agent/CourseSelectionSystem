@@ -3,89 +3,53 @@ import AuthLayout from "../layouts/AuthLayout.astro";
 ---
 
 <AuthLayout title="登录">
-  <div class="auth-page">
-    <section class="auth-hero" aria-labelledby="hero-title">
-      <div class="auth-hero__inner">
-        <a class="auth-brand" href="/login">
-          <span class="brand-mark" aria-hidden="true">选</span>
-          <span class="auth-brand__text">学生选课与成绩管理系统</span>
-        </a>
+  <div class="login-page">
+    <div class="login-shell">
+      <a class="login-brand" href="/login">
+        <span class="brand-mark" aria-hidden="true">选</span>
+        <span class="login-brand__text">
+          <span class="login-brand__title">学生选课与成绩管理系统</span>
+          <span class="login-brand__sub">Course Selection &amp; Grades</span>
+        </span>
+      </a>
 
-        <div class="auth-hero__copy">
-          <div class="auth-hero__kicker">2026 数据库课程设计 · 方案二</div>
-          <h1 id="hero-title">
-            把一学期，<br />排成一张<em>愿意打开</em>的课表。
-          </h1>
-          <p class="auth-hero__sub">
-            学生检索教学班、完成选课与退课、查看课表与全部修读历史；教师维护成绩项、录入成绩、查看班级统计。课程与教学班严格区分，选课规则由数据库函数与约束兜底。
-          </p>
+      <section class="login-card" aria-labelledby="login-title">
+        <h1 id="login-title">登录</h1>
+        <p class="login-card__sub">使用学号或工号进入系统。</p>
 
-          <div class="auth-hero__cards" aria-hidden="true">
-            <article class="glass-course" style="--c:var(--course-1)">
-              <div class="glass-course__code">CS101</div>
-              <div class="glass-course__name">数据库原理</div>
-              <div class="glass-course__meta">李明 · 教五-302 · 周一 1–2 节</div>
-            </article>
-            <article class="glass-course" style="--c:var(--course-2)">
-              <div class="glass-course__code">CS102</div>
-              <div class="glass-course__name">数据结构</div>
-              <div class="glass-course__meta">王芳 · 教五-401 · 周二 3–4 节</div>
-            </article>
-            <article class="glass-course" style="--c:var(--course-3)">
-              <div class="glass-course__code">CS103</div>
-              <div class="glass-course__name">操作系统</div>
-              <div class="glass-course__meta">李明 · 教五-302 · 周三 5–6 节</div>
-            </article>
-          </div>
-        </div>
-      </div>
-
-      <div class="auth-hero__foot">
-        <span>Astro · Django REST Framework · PostgreSQL</span>
-        <span>ASIA/SHANGHAI</span>
-      </div>
-    </section>
-
-    <section class="auth-panel" aria-labelledby="login-title">
-      <div class="auth-card">
-        <div class="auth-card__kicker">Sign in</div>
-        <h2 id="login-title">登录</h2>
-        <p class="auth-card__sub">使用学号 / 工号与密码进入对应工作台。</p>
-
-        <div id="login-error" class="auth-error" role="alert"></div>
+        <div id="login-error" class="login-error" role="alert"></div>
 
         <form id="login-form" novalidate>
-          <div class="auth-field">
+          <div class="login-field">
             <label for="username">学号 / 工号</label>
-            <div class="auth-input-wrap">
+            <div class="login-input-wrap">
               <input
                 id="username"
                 name="username"
                 class="form-control"
                 type="text"
-                inputmode="text"
                 autocomplete="username"
-                placeholder="例如 2024001 或 T001"
+                placeholder="学号或工号"
                 required
               />
             </div>
           </div>
 
-          <div class="auth-field">
+          <div class="login-field">
             <label for="password">密码</label>
-            <div class="auth-input-wrap">
+            <div class="login-input-wrap">
               <input
                 id="password"
                 name="password"
                 class="form-control"
                 type="password"
                 autocomplete="current-password"
-                placeholder="请输入密码"
+                placeholder="密码"
                 required
               />
               <button
                 id="toggle-password"
-                class="auth-eye"
+                class="login-eye"
                 type="button"
                 aria-label="显示密码"
                 aria-pressed="false"
@@ -98,44 +62,14 @@ import AuthLayout from "../layouts/AuthLayout.astro";
             </div>
           </div>
 
-          <button id="login-submit" class="btn-clay auth-submit" type="submit">
+          <button id="login-submit" class="btn-clay login-submit" type="submit">
             登录
           </button>
         </form>
+      </section>
 
-        <details class="demo-box">
-          <summary>演示账号</summary>
-          <div class="demo-grid">
-            <button
-              class="demo-account"
-              type="button"
-              data-demo-username="2024001"
-              data-demo-password="student123"
-            >
-              <span>学生 · 张三</span>
-              <code>2024001 / student123</code>
-            </button>
-            <button
-              class="demo-account"
-              type="button"
-              data-demo-username="T001"
-              data-demo-password="teacher123"
-            >
-              <span>教师 · 李明</span>
-              <code>T001 / teacher123</code>
-            </button>
-          </div>
-          <p class="auth-note">
-            管理端使用 Django Admin 的 session 登录，不在此处登录。
-          </p>
-        </details>
-
-        <p class="auth-note">
-          登录即表示你已了解本系统仅用于课程设计演示。<br />
-          选课、退课与成绩写入均由后端数据库约束校验。
-        </p>
-      </div>
-    </section>
+      <p class="login-foot">数据库课程设计 · 2026</p>
+    </div>
   </div>
 </AuthLayout>
 

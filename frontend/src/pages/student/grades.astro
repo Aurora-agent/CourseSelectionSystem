@@ -1,0 +1,39 @@
+---
+import AppLayout from "../../layouts/AppLayout.astro";
+---
+
+<AppLayout title="我的成绩" role="student" active="grades">
+  <header class="page-head">
+    <div class="page-head-copy">
+      <div class="kicker">Student / Grades</div>
+      <h1 class="page-title">我的成绩</h1>
+      <p class="page-sub">
+        查看各学期的成绩项、总评与修读历史。
+      </p>
+    </div>
+    <div class="page-actions no-print">
+      <button id="print-grades" class="btn-ghost" type="button">打印 / 导出 PDF</button>
+    </div>
+  </header>
+
+  <section class="paper-card panel mb-4">
+    <div class="filter-bar">
+      <div class="filter-field filter-field--wide">
+        <label class="filter-label" for="semester">学期</label>
+        <select id="semester" class="form-select">
+          <option value="">全部学期</option>
+        </select>
+      </div>
+      <div id="grades-summary" class="chip" aria-live="polite">正在读取成绩…</div>
+    </div>
+  </section>
+
+  <div id="grades-container" aria-live="polite" aria-busy="true">
+    <div class="paper-card skeleton" style="height:180px;margin-bottom:14px" aria-hidden="true"></div>
+    <div class="paper-card skeleton" style="height:180px" aria-hidden="true"></div>
+  </div>
+</AppLayout>
+
+<script>
+  import "../../scripts/student-grades";
+</script>

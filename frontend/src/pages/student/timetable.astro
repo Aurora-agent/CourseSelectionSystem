@@ -1,0 +1,41 @@
+---
+import AppLayout from "../../layouts/AppLayout.astro";
+---
+
+<AppLayout title="我的课表" role="student" active="timetable">
+  <header class="page-head">
+    <div class="page-head-copy">
+      <div class="kicker">Student / Timetable</div>
+      <h1 class="page-title">我的课表</h1>
+      <p class="page-sub">
+        按周查看你的课程安排。
+      </p>
+    </div>
+    <div class="page-actions no-print">
+      <a class="btn-ghost" href="/student/classes">去选课</a>
+    </div>
+  </header>
+
+  <section class="paper-card panel">
+    <div class="tt-toolbar">
+      <div class="week-switcher">
+        <button id="prev-week" class="week-btn" type="button" aria-label="上一周">‹</button>
+        <select id="week-select" class="week-select" aria-label="选择周次"></select>
+        <button id="next-week" class="week-btn" type="button" aria-label="下一周">›</button>
+      </div>
+      <div id="timetable-meta" class="chip" aria-live="polite">正在读取课表…</div>
+      <button id="print-timetable" class="btn-ghost no-print" type="button">打印 / 导出 PDF</button>
+    </div>
+
+    <div id="timetable" aria-live="polite" aria-busy="true">
+      <div class="tt-empty">
+        <span class="spinner" aria-hidden="true"></span>
+        正在加载课表…
+      </div>
+    </div>
+  </section>
+</AppLayout>
+
+<script>
+  import "../../scripts/student-timetable";
+</script>

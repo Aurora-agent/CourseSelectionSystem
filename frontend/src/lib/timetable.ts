@@ -23,6 +23,7 @@ const DEFAULT_PERIOD_TIMES: Record<number, string> = {
 export interface TimetableOptions {
   periods?: MetaPeriod[];
   showTeacher?: boolean;
+  showClassCode?: boolean;
   emptyText?: string;
 }
 
@@ -81,10 +82,12 @@ export function renderTimetable(
 
     const span = end - start + 1;
     const color = courseColor(slot.course_code);
-    const meta =
-      options.showTeacher && slot.teacher_name
-        ? `${slot.teacher_name} · ${slot.classroom}`
-        : slot.classroom;
+    const metaParts = [
+      options.showTeacher ? slot.teacher_name : null,
+      slot.classroom,
+      options.showClassCode ? slot.class_code : null,
+    ].filter(Boolean);
+    const meta = metaParts.join(" · ");
     const time = `${weekdayName(weekday)} ${periodRange(start, end)} · ${weeksRange(
       Number(slot.week_start),
       Number(slot.week_end),
