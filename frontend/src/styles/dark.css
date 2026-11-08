@@ -79,7 +79,7 @@ html[data-theme="dark"] .course-row.is-selected:hover {
 html[data-theme="dark"] .form-control,
 html[data-theme="dark"] .form-select,
 html[data-theme="dark"] .score-input,
-html[data-theme="dark"] .week-select {
+html[data-theme="dark"] .semester-select {
   background: var(--surface);
   border-color: var(--line);
   color: var(--ink);
@@ -93,7 +93,6 @@ html[data-theme="dark"] .score-input:focus {
 
 html[data-theme="dark"] .btn-ghost,
 html[data-theme="dark"] .btn-icon,
-html[data-theme="dark"] .week-btn,
 html[data-theme="dark"] .pager-page {
   background: var(--surface);
   border-color: var(--line-strong);
@@ -102,7 +101,6 @@ html[data-theme="dark"] .pager-page {
 
 html[data-theme="dark"] .btn-ghost:hover,
 html[data-theme="dark"] .btn-icon:hover,
-html[data-theme="dark"] .week-btn:hover:not(:disabled),
 html[data-theme="dark"] .pager-page:hover:not(:disabled) {
   background: var(--surface-2);
   color: var(--ink);

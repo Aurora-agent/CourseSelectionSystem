@@ -8,7 +8,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       <div class="kicker">Student / Timetable</div>
       <h1 class="page-title">我的课表</h1>
       <p class="page-sub">
-        按周查看你的课程安排。
+        查看所选学期的全部课程安排。
       </p>
     </div>
     <div class="page-actions no-print">
@@ -18,10 +18,8 @@ import AppLayout from "../../layouts/AppLayout.astro";
 
   <section class="paper-card panel">
     <div class="tt-toolbar">
-      <div class="week-switcher">
-        <button id="prev-week" class="week-btn" type="button" aria-label="上一周">‹</button>
-        <select id="week-select" class="week-select" aria-label="选择周次"></select>
-        <button id="next-week" class="week-btn" type="button" aria-label="下一周">›</button>
+      <div class="semester-switcher">
+        <select id="semester" class="semester-select w-[180px]" aria-label="选择学期"></select>
       </div>
       <div id="timetable-meta" class="chip" aria-live="polite">正在读取课表…</div>
     </div>

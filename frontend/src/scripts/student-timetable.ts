@@ -1,53 +1,47 @@
-import { ApiError, apiGet } from "../lib/api";
+import { ApiError, apiGet, buildQuery } from "../lib/api";
 import { requireRole } from "../lib/auth";
 import { $, showToast } from "../lib/dom";
 import { loadMeta, semesterText } from "../lib/meta";
-import { renderTimetable, weekOptions } from "../lib/timetable";
+import { renderTimetable } from "../lib/timetable";
 import type { MetaSemester, TimetableResponse } from "../lib/types";
 
 const container = $("#timetable");
-const weekSelect = $("#week-select") as HTMLSelectElement | null;
-const prevButton = $("#prev-week") as HTMLButtonElement | null;
-const nextButton = $("#next-week") as HTMLButtonElement | null;
+const semesterSelect = $("#semester") as HTMLSelectElement | null;
 const metaLabel = $("#timetable-meta");
 
-let week = 1;
-let requestSeq = 0;
 let semesters: MetaSemester[] = [];
+let requestedSemesterId = "";
+let requestSeq = 0;
 
-function clampWeek(value: number): number {
-  if (!Number.isFinite(value)) return 1;
-  return Math.min(20, Math.max(1, Math.trunc(value)));
+function readState(): void {
+  requestedSemesterId =
+    new URLSearchParams(window.location.search).get("semester_id") || "";
 }
 
-function readWeek(): void {
-  const raw = new URLSearchParams(window.location.search).get("week");
-  week = clampWeek(Number.parseInt(raw || "1", 10));
+function selectedSemesterId(): string {
+  return semesterSelect?.value || "";
 }
 
 function syncUrl(): void {
   const params = new URLSearchParams(window.location.search);
-  params.set("week", String(week));
-  history.replaceState(null, "", `?${params.toString()}`);
+  params.delete("week");
+  if (semesterSelect?.value) params.set("semester_id", semesterSelect.value);
+  else params.delete("semester_id");
+  const query = params.toString();
+  history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
 }
 
-function updateWeekControls(): void {
-  if (weekSelect) weekSelect.value = String(week);
-  if (prevButton) prevButton.disabled = week <= 1;
-  if (nextButton) nextButton.disabled = week >= 20;
-}
-
-function updateMetaLabel(semesterId: number | null, count: number): void {
+function updateMeta(semesterId: number | null, count: number): void {
   if (!metaLabel) return;
-  const semester = semesters.find((row) => row.id === semesterId);
-  const semesterPart = semester ? semesterText(semester) : "";
-  metaLabel.textContent = `${semesterPart ? `${semesterPart} · ` : ""}第 ${week} 周 · ${count} 个时段`;
+  const semester = semesters.find(
+    (row) => String(row.id) === String(semesterId ?? selectedSemesterId()),
+  );
+  metaLabel.textContent = `${semester ? `${semesterText(semester)} · ` : ""}${count} 个时段`;
 }
 
 async function load(): Promise<void> {
   if (!container) return;
   const seq = ++requestSeq;
-  updateWeekControls();
   syncUrl();
   container.setAttribute("aria-busy", "true");
   container.innerHTML =
@@ -55,14 +49,14 @@ async function load(): Promise<void> {
 
   try {
     const data = await apiGet<TimetableResponse>(
-      `/student/timetable?week=${encodeURIComponent(String(week))}`,
+      `/student/timetable${buildQuery({ semester_id: selectedSemesterId() })}`,
     );
     if (seq !== requestSeq) return;
     renderTimetable(container, data.slots, {
       showTeacher: true,
-      emptyText: `第 ${week} 周还没有课程。可以切换周次，或先去选课。`,
+      emptyText: "当前学期还没有课程。可以切换学期，或先去选课。",
     });
-    updateMetaLabel(data.semester_id, data.slots.length);
+    updateMeta(data.semester_id, data.slots.length);
   } catch (error) {
     if (seq !== requestSeq) return;
     const message = error instanceof ApiError ? error.message : "课表加载失败，请稍后重试。";
@@ -81,25 +75,28 @@ async function init(): Promise<void> {
     return;
   }
 
-  readWeek();
+  readState();
   const meta = await loadMeta();
   semesters = meta.semesters;
-  if (weekSelect) {
-    weekOptions(weekSelect, week);
-    weekSelect.addEventListener("change", () => {
-      week = clampWeek(Number.parseInt(weekSelect.value, 10));
+
+  if (semesterSelect) {
+    semesterSelect.innerHTML = semesters
+      .map(
+        (semester) =>
+          `<option value="${semester.id}">${semesterText(semester)}${
+            semester.is_current ? " · 当前" : ""
+          }</option>`,
+      )
+      .join("");
+    const initial =
+      semesters.find((semester) => String(semester.id) === requestedSemesterId) ||
+      semesters.find((semester) => semester.is_current) ||
+      semesters[0];
+    if (initial) semesterSelect.value = String(initial.id);
+    semesterSelect.addEventListener("change", () => {
       void load();
     });
   }
-
-  prevButton?.addEventListener("click", () => {
-    week = clampWeek(week - 1);
-    void load();
-  });
-  nextButton?.addEventListener("click", () => {
-    week = clampWeek(week + 1);
-    void load();
-  });
 
   await load();
 }

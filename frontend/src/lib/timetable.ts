@@ -125,14 +125,3 @@ export function renderTimetable(
 
   container.innerHTML = parts.join("");
 }
-
-export function weekOptions(select: HTMLSelectElement, current: number): void {
-  select.innerHTML = "";
-  for (let week = 1; week <= 20; week += 1) {
-    const option = document.createElement("option");
-    option.value = String(week);
-    option.textContent = `第 ${week} 周`;
-    option.selected = week === current;
-    select.appendChild(option);
-  }
-}
