@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五套方向 · 真实动效预览</title>
+<style>
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:#ECEAE4;color:#1A1917;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;padding:32px 40px 54px;}
+.page-head{max-width:1500px;margin:0 auto 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;}
+.page-head h1{font-size:34px;letter-spacing:-.045em;margin:0;font-weight:650;}
+.page-head p{margin:8px 0 0;font-size:13px;line-height:1.7;color:#625F58;max-width:760px;}
+.page-head .note{font-size:11px;line-height:1.7;color:#7A766C;text-align:right;max-width:330px;}
+.panel{max-width:1500px;margin:0 auto 18px;display:grid;grid-template-columns:240px minmax(0,1fr) 250px;gap:24px;padding:24px 26px;border-radius:20px;border:1px solid var(--panel-line);background:var(--panel-bg);color:var(--ink);font-family:var(--font-body);position:relative;overflow:hidden;}
+.panel-info{display:flex;flex-direction:column;min-width:0;}
+.kicker{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.panel-info h2{font-family:var(--font-display);font-size:28px;line-height:1.05;margin:8px 0 0;font-weight:650;letter-spacing:-.03em;}
+.tagline{font-size:12.5px;line-height:1.65;color:var(--muted);margin-top:9px;}
+.specs{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px;}
+.specs span{font-family:var(--font-mono);font-size:9.5px;padding:4px 7px;border:1px solid var(--panel-line);border-radius:var(--tab-radius);color:var(--muted);white-space:nowrap;}
+.palette-dots{display:flex;gap:6px;margin-top:auto;padding-top:16px;}
+.palette-dots i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.1);}
+.tt-wrap{background:var(--tt-bg);border:1px solid var(--tt-line);border-radius:var(--tt-radius);padding:10px;min-width:0;}
+.tt{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr));grid-template-rows:28px repeat(6,48px);border-radius:calc(var(--tt-radius) - 4px);overflow:hidden;position:relative;}
+.corner{grid-column:1;grid-row:1;}
+.day-head{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--tt-line);}
+.period-label{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:8px;color:var(--muted);border-right:1px solid var(--tt-line);}
+.period-label b{font-size:12px;line-height:1;font-weight:600;margin-bottom:2px;}
+.cell{border-right:1px solid var(--cell-line);border-bottom:1px solid var(--cell-line);}
+.week-layer{display:none;}
+.week-layer.is-active{display:contents;}
+.card{position:relative;z-index:2;margin:4px;padding:6px 8px;overflow:hidden;display:flex;flex-direction:column;gap:1px;cursor:pointer;border-radius:var(--card-radius);transition:transform var(--hover-ms) var(--ease),box-shadow var(--hover-ms) var(--ease),filter var(--hover-ms) var(--ease),background-color var(--hover-ms) var(--ease);}
+.card .code{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);}
+.card .name{font-family:var(--font-display);font-size:13.5px;line-height:1.12;font-weight:650;}
+.card .meta{font-size:9px;line-height:1.25;color:var(--muted);}
+.card .time{font-family:var(--font-mono);font-size:8.5px;color:var(--muted);margin-top:auto;}
+.week-layer.is-entering .card{animation:var(--enter-name) var(--enter-ms) var(--ease) backwards;animation-delay:calc(var(--i) * var(--stagger));}
+.week-layer.is-leaving .card{animation:card-out var(--leave-ms) var(--ease) forwards;}
+@keyframes card-out{to{opacity:0;transform:var(--out-transform);}}
+@keyframes card-in-paper{from{opacity:0;transform:translateY(8px);}}
+@keyframes card-in-glass{from{opacity:0;transform:translateY(24px) scale(.98);filter:blur(4px);}}
+@keyframes card-in-swiss{from{opacity:0;}}
+@keyframes card-in-planner{from{opacity:0;transform:scale(.96) rotate(1deg);}}
+@keyframes card-in-night{from{opacity:0;transform:translateY(12px);}}
+.controls{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.control-label{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.week-tabs{display:flex;gap:5px;flex-wrap:wrap;}
+.week-tab,.replay{font:inherit;font-size:11px;padding:7px 10px;border:1px solid var(--panel-line);border-radius:var(--tab-radius);background:var(--tab-bg);color:var(--tab-ink);cursor:pointer;transition:background var(--hover-ms) var(--ease),color var(--hover-ms) var(--ease),border-color var(--hover-ms) var(--ease);}
+.week-tab.is-active{background:var(--tab-active-bg);color:var(--tab-active-ink);border-color:var(--tab-active-bg);}
+.replay{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);margin-top:2px;}
+.hint{font-size:10.5px;line-height:1.7;color:var(--muted);margin-top:auto;}
+.foot{max-width:1500px;margin:14px auto 0;font-size:11px;line-height:1.7;color:#77736B;display:flex;justify-content:space-between;gap:20px;}
+@media (max-width:1180px){body{padding:22px 18px 40px;}.page-head{flex-direction:column;align-items:flex-start;}.page-head .note{text-align:left;}.panel{grid-template-columns:1fr;}.tt-wrap{order:2;}.controls{order:3;}.hint{margin-top:8px;}.palette-dots{padding-top:10px;}}
+@media (prefers-reduced-motion: reduce){.week-layer.is-entering .card,.week-layer.is-leaving .card{animation:none !important;opacity:1 !important;transform:none !important;filter:none !important;}}
+
+
+.s-paper{
+  --panel-bg:#FAF9F5;--panel-line:#E3DACC;--ink:#141413;--muted:#6F6D66;--accent:#A9583E;--accent-ink:#FFF9F2;
+  --font-display:Georgia,"Times New Roman","SimSun","Noto Serif SC",serif;
+  --font-body:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --font-mono:Consolas,"Cascadia Code",monospace;
+  --tt-bg:#F3EFE6;--tt-line:#E2DCCF;--tt-radius:14px;--cell-line:#EEE9DE;
+  --card-radius:9px;--tab-radius:8px;--tab-bg:#F4F0E7;--tab-ink:#5F5C55;--tab-active-bg:#A9583E;--tab-active-ink:#FFF9F2;
+  --enter-name:card-in-paper;--enter-ms:260ms;--stagger:35ms;--leave-ms:200ms;--hover-ms:180ms;--ease:cubic-bezier(.22,1,.36,1);--out-transform:translateY(-4px);
+  background-image:radial-gradient(rgba(20,20,19,.045) .6px,transparent .8px);background-size:7px 7px;
+}
+.s-paper .card{background:color-mix(in srgb,var(--c) 8%,#FFFFFF);border:1px solid #E3DACC;border-left:4px solid var(--c);box-shadow:0 10px 22px -18px rgba(20,20,19,.55);}
+.s-paper .card:hover{transform:translateY(-2px);box-shadow:0 14px 26px -18px rgba(20,20,19,.65);}
+.s-paper .day-head{font-family:var(--font-mono);font-size:10px;}
+.s-paper .palette-dots i{border-color:rgba(20,20,19,.12);}
+
+
+.s-glass{
+  --panel-bg:radial-gradient(700px 420px at 8% 0%,rgba(255,217,199,.55),transparent 60%),radial-gradient(700px 500px at 95% 8%,rgba(207,227,255,.6),transparent 62%),radial-gradient(600px 480px at 70% 100%,rgba(230,217,255,.55),transparent 62%),#F5F5F7;
+  --panel-line:rgba(255,255,255,.82);--ink:#1D1D1F;--muted:#6E6E73;--accent:#0071E3;--accent-ink:#FFFFFF;
+  --font-display:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --font-body:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --font-mono:Consolas,"Cascadia Code",monospace;
+  --tt-bg:rgba(255,255,255,.38);--tt-line:rgba(255,255,255,.75);--tt-radius:18px;--cell-line:rgba(29,29,31,.07);
+  --card-radius:14px;--tab-radius:999px;--tab-bg:rgba(255,255,255,.55);--tab-ink:#1D1D1F;--tab-active-bg:#0071E3;--tab-active-ink:#FFFFFF;
+  --enter-name:card-in-glass;--enter-ms:420ms;--stagger:40ms;--leave-ms:300ms;--hover-ms:220ms;--ease:cubic-bezier(.34,1.56,.64,1);--out-transform:translateX(-12px);
+  box-shadow:0 30px 70px -50px rgba(31,41,55,.55);
+}
+.s-glass .card{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 20%,rgba(255,255,255,.74)),rgba(255,255,255,.54));border:1px solid color-mix(in srgb,var(--c) 30%,#FFFFFF);border-left:4px solid var(--c);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 18px 36px -24px color-mix(in srgb,var(--c) 70%,transparent);}
+.s-glass .card:hover{transform:scale(1.02);box-shadow:0 22px 40px -24px color-mix(in srgb,var(--c) 78%,transparent);}
+.s-glass .card:active{transform:scale(.98);}
+.s-glass .day-head{font-family:var(--font-mono);font-size:10px;}
+.s-glass .palette-dots i{border-color:rgba(29,29,31,.1);}
+
+
+.s-swiss{
+  --panel-bg:#F7F7F5;--panel-line:#111111;--ink:#111111;--muted:#6B6B66;--accent:#C63A00;--accent-ink:#FFFFFF;
+  --font-display:Arial,"Helvetica Neue","Microsoft YaHei",sans-serif;
+  --font-body:Arial,"Helvetica Neue","Microsoft YaHei",sans-serif;
+  --font-mono:Consolas,"Cascadia Code",monospace;
+  --tt-bg:#F7F7F5;--tt-line:#111111;--tt-radius:0;--cell-line:#D9D9D4;
+  --card-radius:3px;--tab-radius:0;--tab-bg:transparent;--tab-ink:#111111;--tab-active-bg:#111111;--tab-active-ink:#FFFFFF;
+  --enter-name:card-in-swiss;--enter-ms:180ms;--stagger:15ms;--leave-ms:120ms;--hover-ms:120ms;--ease:cubic-bezier(.2,0,0,1);--out-transform:translateY(-2px);
+  background-image:linear-gradient(rgba(17,17,17,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(17,17,17,.035) 1px,transparent 1px);background-size:46px 46px;
+}
+.s-swiss .card{background:var(--c);border:0;color:#FFFFFF;}
+.s-swiss .card .code{color:rgba(255,255,255,.72);}
+.s-swiss .card .name{font-weight:800;letter-spacing:-.02em;}
+.s-swiss .card .meta{color:rgba(255,255,255,.82);}
+.s-swiss .card .time{color:rgba(255,255,255,.72);}
+.s-swiss .card:hover{filter:brightness(1.1);}
+.s-swiss .day-head{font-weight:700;text-transform:uppercase;color:#111111;}
+.s-swiss .period-label{font-weight:700;color:#111111;}
+.s-swiss .palette-dots i{border-color:#111111;}
+
+
+.s-planner{
+  --panel-bg:#FFF9F0;--panel-line:#EADFD0;--ink:#2B2A28;--muted:#7A756B;--accent:#5F7F63;--accent-ink:#FFFFFF;
+  --font-display:"Trebuchet MS","Microsoft YaHei","PingFang SC",sans-serif;
+  --font-body:"Trebuchet MS","Microsoft YaHei","PingFang SC",sans-serif;
+  --font-mono:Consolas,"Cascadia Code",monospace;
+  --tt-bg:#FFFDF8;--tt-line:#EADFD0;--tt-radius:20px;--cell-line:#E7DCCB;
+  --card-radius:16px;--tab-radius:999px;--tab-bg:#FFFDF8;--tab-ink:#5F5348;--tab-active-bg:#5F7F63;--tab-active-ink:#FFFFFF;
+  --enter-name:card-in-planner;--enter-ms:340ms;--stagger:45ms;--leave-ms:200ms;--hover-ms:240ms;--ease:cubic-bezier(.34,1.4,.64,1);--out-transform:translateY(8px);
+}
+.s-planner .card{background:color-mix(in srgb,var(--c) 22%,#FFF9F0);border:1px solid color-mix(in srgb,var(--c) 48%,#FFF9F0);box-shadow:0 12px 24px -20px rgba(80,60,40,.55);overflow:visible;}
+.s-planner .card::before{content:"";position:absolute;top:-5px;left:14px;width:32px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--c) 44%,#FFF9F0);transform:rotate(-3deg);}
+.s-planner .card .code{color:color-mix(in srgb,var(--c) 78%,#2B2A28);}
+.s-planner .card .name{font-weight:800;}
+.s-planner .card:hover{transform:translateY(-2px) rotate(.5deg);box-shadow:0 16px 28px -20px rgba(80,60,40,.6);}
+.s-planner .palette-dots i{border-color:rgba(80,60,40,.18);}
+
+
+.s-night{
+  --panel-bg:radial-gradient(600px 380px at 16% -8%,rgba(94,106,210,.3),transparent 65%),radial-gradient(520px 360px at 88% 0%,rgba(93,184,166,.14),transparent 65%),#0F1115;
+  --panel-line:#23252A;--ink:#F7F8F8;--muted:#8A8F98;--accent:#5E6AD2;--accent-ink:#FFFFFF;
+  --font-display:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --font-body:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --font-mono:Consolas,"Cascadia Code",monospace;
+  --tt-bg:#0B0D11;--tt-line:#1D2026;--tt-radius:14px;--cell-line:rgba(255,255,255,.055);
+  --card-radius:12px;--tab-radius:8px;--tab-bg:#151A21;--tab-ink:#D7DBE3;--tab-active-bg:#5E6AD2;--tab-active-ink:#FFFFFF;
+  --enter-name:card-in-night;--enter-ms:300ms;--stagger:40ms;--leave-ms:260ms;--hover-ms:180ms;--ease:cubic-bezier(.22,1,.36,1);--out-transform:translateY(8px);
+  box-shadow:0 30px 70px -55px #000000;
+}
+.s-night .card{background:#151A21;border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 8%,transparent),0 12px 30px -24px color-mix(in srgb,var(--c) 70%,transparent);}
+.s-night .card .code{color:var(--c);}
+.s-night .card .meta{color:#9AA1AC;}
+.s-night .card .time{color:#737985;}
+.s-night .card:hover{box-shadow:0 0 22px -4px color-mix(in srgb,var(--c) 55%,transparent),0 12px 30px -24px color-mix(in srgb,var(--c) 70%,transparent);}
+.s-night .period-label{color:#62666D;}
+.s-night .palette-dots i{border-color:rgba(255,255,255,.22);}
+
+</style>
+</head>
+<body>
+<header class="page-head">
+  <div>
+    <h1>五套方向的真实动效预览</h1>
+    <p>之前的 5 张设计板是静态截图，只有动效参数。这个页面把参数做成可交互预览：每个方案都能切换周次、悬停课程卡片、重播入场。先看动效气质，再定方向。</p>
+  </div>
+  <div class="note">每个面板中间是 5 天 × 6 节的课表局部。<br>右侧可切换第 1 / 3 / 5 周；<br>「重播入场」可重复看卡片入场。</div>
+</header>
+
+<section class="panel s-paper">
+  <div class="panel-info">
+    <div class="kicker">方案 A / Paper & Clay</div>
+    <h2>纸上的学期</h2>
+    <div class="tagline">温暖、安静、像一本摊开的课程手帐</div>
+    <div class="specs"><span>260ms 入场</span><span>35ms 错峰</span><span>420ms 周切换</span><span>cubic(.22,1,.36,1)</span></div>
+    <div class="palette-dots"><i style="background:#FAF9F5" title="画布 #FAF9F5"></i><i style="background:#141413" title="墨色 #141413"></i><i style="background:#6F6D66" title="次级文字 #6F6D66"></i><i style="background:#D97757" title="陶土 #D97757"></i><i style="background:#A9583E" title="深陶土 #A9583E"></i><i style="background:#E3DACC" title="燕麦 #E3DACC"></i><i style="background:#6A9BCC" title="天空 #6A9BCC"></i><i style="background:#788C5D" title="橄榄 #788C5D"></i></div>
+  </div>
+  <div class="tt-wrap">
+    <div class="tt"><div class="corner"></div><div class="day-head" style="grid-column:2;grid-row:1">周一</div><div class="day-head" style="grid-column:3;grid-row:1">周二</div><div class="day-head" style="grid-column:4;grid-row:1">周三</div><div class="day-head" style="grid-column:5;grid-row:1">周四</div><div class="day-head" style="grid-column:6;grid-row:1">周五</div><div class="period-label" style="grid-column:1;grid-row:2"><b>01</b><span>08:00</span></div><div class="period-label" style="grid-column:1;grid-row:3"><b>02</b><span>09:00</span></div><div class="period-label" style="grid-column:1;grid-row:4"><b>03</b><span>10:00</span></div><div class="period-label" style="grid-column:1;grid-row:5"><b>04</b><span>11:00</span></div><div class="period-label" style="grid-column:1;grid-row:6"><b>05</b><span>14:00</span></div><div class="period-label" style="grid-column:1;grid-row:7"><b>06</b><span>15:00</span></div><div class="cell" style="grid-column:2;grid-row:2"></div><div class="cell" style="grid-column:3;grid-row:2"></div><div class="cell" style="grid-column:4;grid-row:2"></div><div class="cell" style="grid-column:5;grid-row:2"></div><div class="cell" style="grid-column:6;grid-row:2"></div><div class="cell" style="grid-column:2;grid-row:3"></div><div class="cell" style="grid-column:3;grid-row:3"></div><div class="cell" style="grid-column:4;grid-row:3"></div><div class="cell" style="grid-column:5;grid-row:3"></div><div class="cell" style="grid-column:6;grid-row:3"></div><div class="cell" style="grid-column:2;grid-row:4"></div><div class="cell" style="grid-column:3;grid-row:4"></div><div class="cell" style="grid-column:4;grid-row:4"></div><div class="cell" style="grid-column:5;grid-row:4"></div><div class="cell" style="grid-column:6;grid-row:4"></div><div class="cell" style="grid-column:2;grid-row:5"></div><div class="cell" style="grid-column:3;grid-row:5"></div><div class="cell" style="grid-column:4;grid-row:5"></div><div class="cell" style="grid-column:5;grid-row:5"></div><div class="cell" style="grid-column:6;grid-row:5"></div><div class="cell" style="grid-column:2;grid-row:6"></div><div class="cell" style="grid-column:3;grid-row:6"></div><div class="cell" style="grid-column:4;grid-row:6"></div><div class="cell" style="grid-column:5;grid-row:6"></div><div class="cell" style="grid-column:6;grid-row:6"></div><div class="cell" style="grid-column:2;grid-row:7"></div><div class="cell" style="grid-column:3;grid-row:7"></div><div class="cell" style="grid-column:4;grid-row:7"></div><div class="cell" style="grid-column:5;grid-row:7"></div><div class="cell" style="grid-column:6;grid-row:7"></div><div class="week-layer" data-week="1"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#A9583E;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:2 / span 2;--c:#6A9BCC;--i:1"><div class="code">ENG201</div><div class="name">大学英语</div><div class="meta">刘敏 · 教二-201</div><div class="time">周二 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#788C5D;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div></div><div class="week-layer is-active" data-week="3"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#A9583E;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#6A9BCC;--i:1"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#788C5D;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#C46686;--i:3"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#D97757;--i:4"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div></div><div class="week-layer" data-week="5"><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#6A9BCC;--i:0"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#788C5D;--i:1"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#C46686;--i:2"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#D97757;--i:3"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:6 / span 2;--c:#A9583E;--i:4"><div class="code">PE101</div><div class="name">体育</div><div class="meta">赵磊 · 东操场</div><div class="time">周五 5–6 节</div></div></div></div>
+  </div>
+  <div class="controls">
+    <div class="control-label">周次切换</div>
+    <div class="week-tabs"><button class="week-tab" data-week="1" aria-pressed="false">第 1 周</button><button class="week-tab is-active" data-week="3" aria-pressed="true">第 3 周</button><button class="week-tab" data-week="5" aria-pressed="false">第 5 周</button></div>
+    <button class="replay">重播入场</button>
+    <div class="hint">悬停上移 2px；周切换交叉淡入。<br>悬停课程卡片可试交互反馈。</div>
+  </div>
+</section>
+<section class="panel s-glass">
+  <div class="panel-info">
+    <div class="kicker">方案 B / Frosted Campus</div>
+    <h2>雾面校园</h2>
+    <div class="tagline">有空气感、有光，但不过度炫技</div>
+    <div class="specs"><span>420ms 入场</span><span>40ms 错峰</span><span>680ms 周切换</span><span>cubic(.34,1.56,.64,1)</span></div>
+    <div class="palette-dots"><i style="background:#F5F5F7" title="画布 #F5F5F7"></i><i style="background:#1D1D1F" title="墨色 #1D1D1F"></i><i style="background:#6E6E73" title="次级文字 #6E6E73"></i><i style="background:#0071E3" title="苹果蓝 #0071E3"></i><i style="background:#0A84FF" title="亮蓝 #0A84FF"></i><i style="background:#FF9F0A" title="橙色 #FF9F0A"></i><i style="background:#30D158" title="绿色 #30D158"></i><i style="background:#BF5AF2" title="紫色 #BF5AF2"></i></div>
+  </div>
+  <div class="tt-wrap">
+    <div class="tt"><div class="corner"></div><div class="day-head" style="grid-column:2;grid-row:1">周一</div><div class="day-head" style="grid-column:3;grid-row:1">周二</div><div class="day-head" style="grid-column:4;grid-row:1">周三</div><div class="day-head" style="grid-column:5;grid-row:1">周四</div><div class="day-head" style="grid-column:6;grid-row:1">周五</div><div class="period-label" style="grid-column:1;grid-row:2"><b>01</b><span>08:00</span></div><div class="period-label" style="grid-column:1;grid-row:3"><b>02</b><span>09:00</span></div><div class="period-label" style="grid-column:1;grid-row:4"><b>03</b><span>10:00</span></div><div class="period-label" style="grid-column:1;grid-row:5"><b>04</b><span>11:00</span></div><div class="period-label" style="grid-column:1;grid-row:6"><b>05</b><span>14:00</span></div><div class="period-label" style="grid-column:1;grid-row:7"><b>06</b><span>15:00</span></div><div class="cell" style="grid-column:2;grid-row:2"></div><div class="cell" style="grid-column:3;grid-row:2"></div><div class="cell" style="grid-column:4;grid-row:2"></div><div class="cell" style="grid-column:5;grid-row:2"></div><div class="cell" style="grid-column:6;grid-row:2"></div><div class="cell" style="grid-column:2;grid-row:3"></div><div class="cell" style="grid-column:3;grid-row:3"></div><div class="cell" style="grid-column:4;grid-row:3"></div><div class="cell" style="grid-column:5;grid-row:3"></div><div class="cell" style="grid-column:6;grid-row:3"></div><div class="cell" style="grid-column:2;grid-row:4"></div><div class="cell" style="grid-column:3;grid-row:4"></div><div class="cell" style="grid-column:4;grid-row:4"></div><div class="cell" style="grid-column:5;grid-row:4"></div><div class="cell" style="grid-column:6;grid-row:4"></div><div class="cell" style="grid-column:2;grid-row:5"></div><div class="cell" style="grid-column:3;grid-row:5"></div><div class="cell" style="grid-column:4;grid-row:5"></div><div class="cell" style="grid-column:5;grid-row:5"></div><div class="cell" style="grid-column:6;grid-row:5"></div><div class="cell" style="grid-column:2;grid-row:6"></div><div class="cell" style="grid-column:3;grid-row:6"></div><div class="cell" style="grid-column:4;grid-row:6"></div><div class="cell" style="grid-column:5;grid-row:6"></div><div class="cell" style="grid-column:6;grid-row:6"></div><div class="cell" style="grid-column:2;grid-row:7"></div><div class="cell" style="grid-column:3;grid-row:7"></div><div class="cell" style="grid-column:4;grid-row:7"></div><div class="cell" style="grid-column:5;grid-row:7"></div><div class="cell" style="grid-column:6;grid-row:7"></div><div class="week-layer" data-week="1"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#0A84FF;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:2 / span 2;--c:#FF9F0A;--i:1"><div class="code">ENG201</div><div class="name">大学英语</div><div class="meta">刘敏 · 教二-201</div><div class="time">周二 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#30D158;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div></div><div class="week-layer is-active" data-week="3"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#0A84FF;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#FF9F0A;--i:1"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#30D158;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#BF5AF2;--i:3"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#FF375F;--i:4"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div></div><div class="week-layer" data-week="5"><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#FF9F0A;--i:0"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#30D158;--i:1"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#BF5AF2;--i:2"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#FF375F;--i:3"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:6 / span 2;--c:#0A84FF;--i:4"><div class="code">PE101</div><div class="name">体育</div><div class="meta">赵磊 · 东操场</div><div class="time">周五 5–6 节</div></div></div></div>
+  </div>
+  <div class="controls">
+    <div class="control-label">周次切换</div>
+    <div class="week-tabs"><button class="week-tab" data-week="1" aria-pressed="false">第 1 周</button><button class="week-tab is-active" data-week="3" aria-pressed="true">第 3 周</button><button class="week-tab" data-week="5" aria-pressed="false">第 5 周</button></div>
+    <button class="replay">重播入场</button>
+    <div class="hint">悬停 scale 1.02；周切换左右滑入并轻微模糊。<br>悬停课程卡片可试交互反馈。</div>
+  </div>
+</section>
+<section class="panel s-swiss">
+  <div class="panel-info">
+    <div class="kicker">方案 C / Swiss Signal</div>
+    <h2>瑞士信号</h2>
+    <div class="tagline">像一张被设计师重新排过的课表</div>
+    <div class="specs"><span>180ms 入场</span><span>15ms 错峰</span><span>260ms 周切换</span><span>cubic(.2,0,0,1)</span></div>
+    <div class="palette-dots"><i style="background:#F7F7F5" title="画布 #F7F7F5"></i><i style="background:#111111" title="墨色 #111111"></i><i style="background:#6B6B66" title="次级文字 #6B6B66"></i><i style="background:#FF4D00" title="信号橙 #FF4D00"></i><i style="background:#C63A00" title="深橙 #C63A00"></i><i style="background:#D9D9D4" title="网格 #D9D9D4"></i><i style="background:#002FA7" title="克莱因蓝 #002FA7"></i><i style="background:#E8E8E3" title="面板 #E8E8E3"></i></div>
+  </div>
+  <div class="tt-wrap">
+    <div class="tt"><div class="corner"></div><div class="day-head" style="grid-column:2;grid-row:1">周一</div><div class="day-head" style="grid-column:3;grid-row:1">周二</div><div class="day-head" style="grid-column:4;grid-row:1">周三</div><div class="day-head" style="grid-column:5;grid-row:1">周四</div><div class="day-head" style="grid-column:6;grid-row:1">周五</div><div class="period-label" style="grid-column:1;grid-row:2"><b>01</b><span>08:00</span></div><div class="period-label" style="grid-column:1;grid-row:3"><b>02</b><span>09:00</span></div><div class="period-label" style="grid-column:1;grid-row:4"><b>03</b><span>10:00</span></div><div class="period-label" style="grid-column:1;grid-row:5"><b>04</b><span>11:00</span></div><div class="period-label" style="grid-column:1;grid-row:6"><b>05</b><span>14:00</span></div><div class="period-label" style="grid-column:1;grid-row:7"><b>06</b><span>15:00</span></div><div class="cell" style="grid-column:2;grid-row:2"></div><div class="cell" style="grid-column:3;grid-row:2"></div><div class="cell" style="grid-column:4;grid-row:2"></div><div class="cell" style="grid-column:5;grid-row:2"></div><div class="cell" style="grid-column:6;grid-row:2"></div><div class="cell" style="grid-column:2;grid-row:3"></div><div class="cell" style="grid-column:3;grid-row:3"></div><div class="cell" style="grid-column:4;grid-row:3"></div><div class="cell" style="grid-column:5;grid-row:3"></div><div class="cell" style="grid-column:6;grid-row:3"></div><div class="cell" style="grid-column:2;grid-row:4"></div><div class="cell" style="grid-column:3;grid-row:4"></div><div class="cell" style="grid-column:4;grid-row:4"></div><div class="cell" style="grid-column:5;grid-row:4"></div><div class="cell" style="grid-column:6;grid-row:4"></div><div class="cell" style="grid-column:2;grid-row:5"></div><div class="cell" style="grid-column:3;grid-row:5"></div><div class="cell" style="grid-column:4;grid-row:5"></div><div class="cell" style="grid-column:5;grid-row:5"></div><div class="cell" style="grid-column:6;grid-row:5"></div><div class="cell" style="grid-column:2;grid-row:6"></div><div class="cell" style="grid-column:3;grid-row:6"></div><div class="cell" style="grid-column:4;grid-row:6"></div><div class="cell" style="grid-column:5;grid-row:6"></div><div class="cell" style="grid-column:6;grid-row:6"></div><div class="cell" style="grid-column:2;grid-row:7"></div><div class="cell" style="grid-column:3;grid-row:7"></div><div class="cell" style="grid-column:4;grid-row:7"></div><div class="cell" style="grid-column:5;grid-row:7"></div><div class="cell" style="grid-column:6;grid-row:7"></div><div class="week-layer" data-week="1"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#C63A00;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:2 / span 2;--c:#002FA7;--i:1"><div class="code">ENG201</div><div class="name">大学英语</div><div class="meta">刘敏 · 教二-201</div><div class="time">周二 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#0F6B5C;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div></div><div class="week-layer is-active" data-week="3"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#C63A00;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#002FA7;--i:1"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#0F6B5C;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#6A3FA0;--i:3"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#1D4ED8;--i:4"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div></div><div class="week-layer" data-week="5"><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#002FA7;--i:0"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#0F6B5C;--i:1"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#6A3FA0;--i:2"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#1D4ED8;--i:3"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:6 / span 2;--c:#C63A00;--i:4"><div class="code">PE101</div><div class="name">体育</div><div class="meta">赵磊 · 东操场</div><div class="time">周五 5–6 节</div></div></div></div>
+  </div>
+  <div class="controls">
+    <div class="control-label">周次切换</div>
+    <div class="week-tabs"><button class="week-tab" data-week="1" aria-pressed="false">第 1 周</button><button class="week-tab is-active" data-week="3" aria-pressed="true">第 3 周</button><button class="week-tab" data-week="5" aria-pressed="false">第 5 周</button></div>
+    <button class="replay">重播入场</button>
+    <div class="hint">硬切、不位移；悬停只提高明度。<br>悬停课程卡片可试交互反馈。</div>
+  </div>
+</section>
+<section class="panel s-planner">
+  <div class="panel-info">
+    <div class="kicker">方案 D / Campus Planner</div>
+    <h2>校园手帐</h2>
+    <div class="tagline">把一学期排成一张愿意每天打开的贴纸页</div>
+    <div class="specs"><span>340ms 入场</span><span>45ms 错峰</span><span>480ms 周切换</span><span>cubic(.34,1.4,.64,1)</span></div>
+    <div class="palette-dots"><i style="background:#FFF9F0" title="画布 #FFF9F0"></i><i style="background:#2B2A28" title="墨色 #2B2A28"></i><i style="background:#7A756B" title="次级文字 #7A756B"></i><i style="background:#C77D77" title="腮红 #C77D77"></i><i style="background:#5F7F63" title="鼠尾草 #5F7F63"></i><i style="background:#557F9E" title="雾蓝 #557F9E"></i><i style="background:#B07A1E" title="蜂蜜 #B07A1E"></i><i style="background:#8A6A9E" title="丁香 #8A6A9E"></i></div>
+  </div>
+  <div class="tt-wrap">
+    <div class="tt"><div class="corner"></div><div class="day-head" style="grid-column:2;grid-row:1">周一</div><div class="day-head" style="grid-column:3;grid-row:1">周二</div><div class="day-head" style="grid-column:4;grid-row:1">周三</div><div class="day-head" style="grid-column:5;grid-row:1">周四</div><div class="day-head" style="grid-column:6;grid-row:1">周五</div><div class="period-label" style="grid-column:1;grid-row:2"><b>01</b><span>08:00</span></div><div class="period-label" style="grid-column:1;grid-row:3"><b>02</b><span>09:00</span></div><div class="period-label" style="grid-column:1;grid-row:4"><b>03</b><span>10:00</span></div><div class="period-label" style="grid-column:1;grid-row:5"><b>04</b><span>11:00</span></div><div class="period-label" style="grid-column:1;grid-row:6"><b>05</b><span>14:00</span></div><div class="period-label" style="grid-column:1;grid-row:7"><b>06</b><span>15:00</span></div><div class="cell" style="grid-column:2;grid-row:2"></div><div class="cell" style="grid-column:3;grid-row:2"></div><div class="cell" style="grid-column:4;grid-row:2"></div><div class="cell" style="grid-column:5;grid-row:2"></div><div class="cell" style="grid-column:6;grid-row:2"></div><div class="cell" style="grid-column:2;grid-row:3"></div><div class="cell" style="grid-column:3;grid-row:3"></div><div class="cell" style="grid-column:4;grid-row:3"></div><div class="cell" style="grid-column:5;grid-row:3"></div><div class="cell" style="grid-column:6;grid-row:3"></div><div class="cell" style="grid-column:2;grid-row:4"></div><div class="cell" style="grid-column:3;grid-row:4"></div><div class="cell" style="grid-column:4;grid-row:4"></div><div class="cell" style="grid-column:5;grid-row:4"></div><div class="cell" style="grid-column:6;grid-row:4"></div><div class="cell" style="grid-column:2;grid-row:5"></div><div class="cell" style="grid-column:3;grid-row:5"></div><div class="cell" style="grid-column:4;grid-row:5"></div><div class="cell" style="grid-column:5;grid-row:5"></div><div class="cell" style="grid-column:6;grid-row:5"></div><div class="cell" style="grid-column:2;grid-row:6"></div><div class="cell" style="grid-column:3;grid-row:6"></div><div class="cell" style="grid-column:4;grid-row:6"></div><div class="cell" style="grid-column:5;grid-row:6"></div><div class="cell" style="grid-column:6;grid-row:6"></div><div class="cell" style="grid-column:2;grid-row:7"></div><div class="cell" style="grid-column:3;grid-row:7"></div><div class="cell" style="grid-column:4;grid-row:7"></div><div class="cell" style="grid-column:5;grid-row:7"></div><div class="cell" style="grid-column:6;grid-row:7"></div><div class="week-layer" data-week="1"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#C77D77;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:2 / span 2;--c:#5F7F63;--i:1"><div class="code">ENG201</div><div class="name">大学英语</div><div class="meta">刘敏 · 教二-201</div><div class="time">周二 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#557F9E;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div></div><div class="week-layer is-active" data-week="3"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#C77D77;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#5F7F63;--i:1"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#557F9E;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#B07A1E;--i:3"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#8A6A9E;--i:4"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div></div><div class="week-layer" data-week="5"><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#5F7F63;--i:0"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#557F9E;--i:1"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#B07A1E;--i:2"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#8A6A9E;--i:3"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:6 / span 2;--c:#C77D77;--i:4"><div class="code">PE101</div><div class="name">体育</div><div class="meta">赵磊 · 东操场</div><div class="time">周五 5–6 节</div></div></div></div>
+  </div>
+  <div class="controls">
+    <div class="control-label">周次切换</div>
+    <div class="week-tabs"><button class="week-tab" data-week="1" aria-pressed="false">第 1 周</button><button class="week-tab is-active" data-week="3" aria-pressed="true">第 3 周</button><button class="week-tab" data-week="5" aria-pressed="false">第 5 周</button></div>
+    <button class="replay">重播入场</button>
+    <div class="hint">贴纸落位；悬停上移 2px 并轻转 0.5°。<br>悬停课程卡片可试交互反馈。</div>
+  </div>
+</section>
+<section class="panel s-night">
+  <div class="panel-info">
+    <div class="kicker">方案 E / Night Study</div>
+    <h2>夜航自习室</h2>
+    <div class="tagline">为晚间自习、专注和一点点科技感准备</div>
+    <div class="specs"><span>300ms 入场</span><span>40ms 错峰</span><span>520ms 周切换</span><span>cubic(.22,1,.36,1)</span></div>
+    <div class="palette-dots"><i style="background:#08090A" title="画布 #08090A"></i><i style="background:#F7F8F8" title="主文字 #F7F8F8"></i><i style="background:#8A8F98" title="次级文字 #8A8F98"></i><i style="background:#5E6AD2" title="靛蓝 #5E6AD2"></i><i style="background:#7C8CFF" title="亮靛 #7C8CFF"></i><i style="background:#E8A55A" title="琥珀 #E8A55A"></i><i style="background:#5DB8A6" title="薄荷 #5DB8A6"></i><i style="background:#23252A" title="边框 #23252A"></i></div>
+  </div>
+  <div class="tt-wrap">
+    <div class="tt"><div class="corner"></div><div class="day-head" style="grid-column:2;grid-row:1">周一</div><div class="day-head" style="grid-column:3;grid-row:1">周二</div><div class="day-head" style="grid-column:4;grid-row:1">周三</div><div class="day-head" style="grid-column:5;grid-row:1">周四</div><div class="day-head" style="grid-column:6;grid-row:1">周五</div><div class="period-label" style="grid-column:1;grid-row:2"><b>01</b><span>08:00</span></div><div class="period-label" style="grid-column:1;grid-row:3"><b>02</b><span>09:00</span></div><div class="period-label" style="grid-column:1;grid-row:4"><b>03</b><span>10:00</span></div><div class="period-label" style="grid-column:1;grid-row:5"><b>04</b><span>11:00</span></div><div class="period-label" style="grid-column:1;grid-row:6"><b>05</b><span>14:00</span></div><div class="period-label" style="grid-column:1;grid-row:7"><b>06</b><span>15:00</span></div><div class="cell" style="grid-column:2;grid-row:2"></div><div class="cell" style="grid-column:3;grid-row:2"></div><div class="cell" style="grid-column:4;grid-row:2"></div><div class="cell" style="grid-column:5;grid-row:2"></div><div class="cell" style="grid-column:6;grid-row:2"></div><div class="cell" style="grid-column:2;grid-row:3"></div><div class="cell" style="grid-column:3;grid-row:3"></div><div class="cell" style="grid-column:4;grid-row:3"></div><div class="cell" style="grid-column:5;grid-row:3"></div><div class="cell" style="grid-column:6;grid-row:3"></div><div class="cell" style="grid-column:2;grid-row:4"></div><div class="cell" style="grid-column:3;grid-row:4"></div><div class="cell" style="grid-column:4;grid-row:4"></div><div class="cell" style="grid-column:5;grid-row:4"></div><div class="cell" style="grid-column:6;grid-row:4"></div><div class="cell" style="grid-column:2;grid-row:5"></div><div class="cell" style="grid-column:3;grid-row:5"></div><div class="cell" style="grid-column:4;grid-row:5"></div><div class="cell" style="grid-column:5;grid-row:5"></div><div class="cell" style="grid-column:6;grid-row:5"></div><div class="cell" style="grid-column:2;grid-row:6"></div><div class="cell" style="grid-column:3;grid-row:6"></div><div class="cell" style="grid-column:4;grid-row:6"></div><div class="cell" style="grid-column:5;grid-row:6"></div><div class="cell" style="grid-column:6;grid-row:6"></div><div class="cell" style="grid-column:2;grid-row:7"></div><div class="cell" style="grid-column:3;grid-row:7"></div><div class="cell" style="grid-column:4;grid-row:7"></div><div class="cell" style="grid-column:5;grid-row:7"></div><div class="cell" style="grid-column:6;grid-row:7"></div><div class="week-layer" data-week="1"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#7C8CFF;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:2 / span 2;--c:#E8A55A;--i:1"><div class="code">ENG201</div><div class="name">大学英语</div><div class="meta">刘敏 · 教二-201</div><div class="time">周二 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#5DB8A6;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div></div><div class="week-layer is-active" data-week="3"><div class="card" tabindex="0" style="grid-column:2;grid-row:2 / span 2;--c:#7C8CFF;--i:0"><div class="code">CS101</div><div class="name">数据库原理</div><div class="meta">李明 · 教五-302</div><div class="time">周一 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#E8A55A;--i:1"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#5DB8A6;--i:2"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#C084FC;--i:3"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#F07178;--i:4"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div></div><div class="week-layer" data-week="5"><div class="card" tabindex="0" style="grid-column:3;grid-row:4 / span 2;--c:#E8A55A;--i:0"><div class="code">CS102</div><div class="name">数据结构</div><div class="meta">王芳 · 教五-401</div><div class="time">周二 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:4;grid-row:6 / span 2;--c:#5DB8A6;--i:1"><div class="code">CS103</div><div class="name">操作系统</div><div class="meta">李明 · 教五-302</div><div class="time">周三 5–6 节</div></div><div class="card" tabindex="0" style="grid-column:5;grid-row:4 / span 2;--c:#C084FC;--i:2"><div class="code">MATH101</div><div class="name">高等数学</div><div class="meta">陈强 · 教三-105</div><div class="time">周四 3–4 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:2 / span 2;--c:#F07178;--i:3"><div class="code">MATH102</div><div class="name">线性代数</div><div class="meta">陈强 · 教三-106</div><div class="time">周五 1–2 节</div></div><div class="card" tabindex="0" style="grid-column:6;grid-row:6 / span 2;--c:#7C8CFF;--i:4"><div class="code">PE101</div><div class="name">体育</div><div class="meta">赵磊 · 东操场</div><div class="time">周五 5–6 节</div></div></div></div>
+  </div>
+  <div class="controls">
+    <div class="control-label">周次切换</div>
+    <div class="week-tabs"><button class="week-tab" data-week="1" aria-pressed="false">第 1 周</button><button class="week-tab is-active" data-week="3" aria-pressed="true">第 3 周</button><button class="week-tab" data-week="5" aria-pressed="false">第 5 周</button></div>
+    <button class="replay">重播入场</button>
+    <div class="hint">悬停课程色微光扩散，不缩放。<br>悬停课程卡片可试交互反馈。</div>
+  </div>
+</section>
+<div class="foot">
+  <span>学生选课与成绩管理系统 · 前端视觉方向 · 动效预览</span>
+  <span>建议组合：A 的暖白/陶土 + C 的课表网格 + B 的少量弹簧</span>
+</div>
+<script>
+
+(function () {
+  function leaveMs(panel) {
+    var raw = getComputedStyle(panel).getPropertyValue('--leave-ms').trim();
+    var n = parseFloat(raw);
+    if (isNaN(n)) return 200;
+    return raw.indexOf('ms') > -1 ? n : n * 1000;
+  }
+
+  function replay(panel) {
+    var active = panel.querySelector('.week-layer.is-active');
+    if (!active) return;
+    active.classList.remove('is-entering');
+    void active.offsetWidth;
+    active.classList.add('is-entering');
+    window.clearTimeout(active._enterTimer);
+    active._enterTimer = window.setTimeout(function () {
+      active.classList.remove('is-entering');
+    }, 1600);
+  }
+
+  function switchWeek(panel, week) {
+    var current = panel.querySelector('.week-layer.is-active');
+    var next = panel.querySelector('.week-layer[data-week="' + week + '"]');
+    if (!next || next === current) return;
+
+    panel.querySelectorAll('.week-tab').forEach(function (b) {
+      var on = b.getAttribute('data-week') === week;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !current) {
+      if (current) current.classList.remove('is-active');
+      next.classList.add('is-active');
+      return;
+    }
+
+    current.classList.remove('is-entering');
+    current.classList.add('is-leaving');
+    window.setTimeout(function () {
+      current.classList.remove('is-active', 'is-leaving');
+      next.classList.add('is-active');
+      replay(panel);
+    }, leaveMs(panel));
+  }
+
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    panel.querySelectorAll('.week-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchWeek(panel, btn.getAttribute('data-week'));
+      });
+    });
+    var replayBtn = panel.querySelector('.replay');
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () { replay(panel); });
+    }
+    window.setTimeout(function () { replay(panel); }, 140);
+  });
+})();
+
+</script>
+</body>
+</html>

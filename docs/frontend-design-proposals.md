@@ -35,6 +35,10 @@
 
 > 设计板里的课表是 5×12 课表的局部，只用于看颜色和卡片质感；正式页面会保留完整 12 节、周次切换和移动端适配。
 
+**动效预览（真实动画）**：[motion-preview.html](design-assets/motion-preview.html) · [静态 PNG](design-assets/motion-preview.png)
+
+> 5 张设计板本身是静态的，只写了动效参数。`motion-preview.html` 把入场、悬停、周次切换做成了可交互预览：每个方案都能切换第 1/3/5 周、重播卡片入场、悬停课程卡片。用浏览器直接打开即可，不依赖网络。
+
 ---
 
 ## 1. 这次先定什么，不定什么
@@ -464,6 +468,8 @@ Linear 式近黑画布、低亮度层次、靛蓝主色、极光和微光。它�
 
 ## 11. 下一步需要你决定
 
+动效不要只看参数：先打开 [motion-preview.html](design-assets/motion-preview.html)，切换周次、悬停卡片、点“重播入场”，感受五套方案的差异，再回来选。
+
 请先只看“气质 + 主色 + 明暗 + 动效强度”，不用急着定布局。可以直接按下面几项回复：
 
 1. **主方向**：A / B / C / D / E，还是“A + C + B”的混合？
@@ -563,7 +569,9 @@ docs/
     scheme-swiss.html / .png        ← 方案 C
     scheme-planner.html / .png      ← 方案 D
     scheme-night.html / .png        ← 方案 E
+    motion-preview.html / .png      ← 五套方案的真实动效预览（可交互）
     build_boards.py                 ← 生成设计板 HTML 的脚本
+    build_motion_preview.py         ← 生成动效预览的脚本
     render_boards.py                ← 用 Playwright 截图
 ```
 

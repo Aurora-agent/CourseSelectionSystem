@@ -12,12 +12,12 @@
 |---|---|
 | 系统 Chrome | `C:\Program Files\Google\Chrome\Application\chrome.exe` |
 | 系统 Edge | `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` |
-| Playwright venv | `D:\Program Files\Tools\Playwright\.venv\Scripts\python.exe` |
-| Playwright 版本 | `1.64.1` |
+| Playwright（当前可用） | 系统 Python `python`（3.14.5），Playwright `1.64.1` |
+| Playwright venv（历史路径） | `D:\Program Files\Tools\Playwright\.venv\Scripts\python.exe`（2026-11-08 检查时已不存在） |
 | Chromium | `D:\Program Files\Tools\Chromium\chromium-1248\chrome-win64\chrome.exe` |
 | 浏览器路径变量 | `PLAYWRIGHT_BROWSERS_PATH=D:\Program Files\Tools\Chromium`（已设置） |
 
-实测：`D:\Program Files\Tools\Playwright\.venv\Scripts\python.exe -m playwright --version` 输出 `1.64.1`；不传 `executable_path` 直接 `chromium.launch()` 也能成功。**环境变量本身是清楚的，不需要重设。**
+实测（2026-11-08）：`python -m playwright --version` 输出 `1.64.1`，`import playwright` 可直接用；`D:\Program Files\Tools\Playwright\.venv` 已不存在。用系统 Python 显式指定 `executable_path` 指向 chromium-1248，可以正常启动。**环境变量本身是清楚的，不需要重设。**
 
 ## 2. 这次为什么出错
 
@@ -52,11 +52,15 @@
 
 适合：设计板、静态页、一次性截图。
 
-### 第二优先：用户已有的 Playwright venv
+### 第二优先：Playwright（用户 venv 优先，不存在则用系统 Python）
 
 ```bash
 "D:/Program Files/Tools/Playwright/.venv/Scripts/python.exe" your_script.py
+# 若上面的 venv 路径不存在：
+python your_script.py
 ```
+
+先用 `python -m playwright --version` 确认可用。2026-11-08 的实测环境里 venv 已不存在，系统 Python 自带的 Playwright 1.64.1 可用。
 
 Python 里优先不传 `executable_path`；如果浏览器发现仍有问题，再显式指定：
 
