@@ -1,0 +1,6 @@
+{
+  "name": "选课与成绩管理系统 · 视觉与交互参考",
+  "description": "面向 Astro + Django 架构的高校数据库选课与成绩管理系统高阶 UI/UX 设计参考，涵盖周课表矩阵、实时冲突检测选课、成绩单分析与设计规范导出。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
