@@ -16,7 +16,6 @@ import type { MetaSemester, StudentEnrollmentGrade, StudentGradeGroup } from "..
 let container: HTMLElement | null = null;
 let semesterSelect: HTMLSelectElement | null = null;
 let summary: HTMLElement | null = null;
-let printButton: HTMLButtonElement | null = null;
 
 let semesters: MetaSemester[] = [];
 let requestSeq = 0;
@@ -180,7 +179,6 @@ async function init(): Promise<void> {
   container = $("#grades-container");
   semesterSelect = $("#semester") as HTMLSelectElement | null;
   summary = $("#grades-summary");
-  printButton = $("#print-grades") as HTMLButtonElement | null;
   semesters = [];
   requestSeq = 0;
 
@@ -212,7 +210,6 @@ async function init(): Promise<void> {
     });
   }
 
-  printButton?.addEventListener("click", () => window.print());
   await fetchGrades();
 }
 

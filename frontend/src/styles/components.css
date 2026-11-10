@@ -1164,13 +1164,16 @@ dialog.app-dialog::backdrop {
 
 .grade-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  align-items: stretch;
   gap: 14px;
 }
 
 .grade-card {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 680px;
+  min-height: 306px;
   padding: 17px 18px 15px;
   border: 1px solid var(--line);
   border-top: 2px solid var(--c, var(--accent));
@@ -1257,7 +1260,7 @@ dialog.app-dialog::backdrop {
   align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: auto;
   padding-top: 11px;
   border-top: 1px solid var(--line);
 }
