@@ -3,7 +3,8 @@ import AuthLayout from "../layouts/AuthLayout.astro";
 ---
 
 <AuthLayout title="登录">
-  <div class="login-page">
+  <div class="login-page" data-login-stage="hero">
+    <p class="visually-hidden" data-login-hint>下滑或按方向键进入登录。</p>
     <button class="login-theme" type="button" data-theme-toggle aria-label="切换深色模式" title="切换深色模式">
       <svg class="theme-icon theme-icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z" />

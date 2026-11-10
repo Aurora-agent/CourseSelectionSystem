@@ -1,6 +1,12 @@
 import { clearSession, getAccessToken, getStoredUser, redirectToLogin } from "./api";
 import type { Role, User } from "./types";
 
+declare global {
+  interface Window {
+    __shellStorageBound?: boolean;
+  }
+}
+
 export const HOME_BY_ROLE: Record<Role, string> = {
   student: "/student/classes",
   teacher: "/teacher/classes",
@@ -82,9 +88,12 @@ export function initShell(): void {
     link.addEventListener("click", closeSidebar);
   });
 
-  window.addEventListener("storage", (event) => {
-    if (event.key === "css.access" && !event.newValue) {
-      redirectToLogin();
-    }
-  });
+  if (!window.__shellStorageBound) {
+    window.__shellStorageBound = true;
+    window.addEventListener("storage", (event) => {
+      if (event.key === "css.access" && !event.newValue) {
+        redirectToLogin();
+      }
+    });
+  }
 }

@@ -16,4 +16,5 @@
 @import "./components.css" layer(components);
 @import "./timetable.css" layer(components);
 @import "./login.css" layer(components);
+@import "./astrolabe.css" layer(components);
 @import "./dark.css";

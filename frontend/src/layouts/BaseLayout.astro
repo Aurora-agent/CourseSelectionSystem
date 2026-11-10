@@ -1,12 +1,15 @@
 ---
 import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import AstrolabeCanvas from "../components/AstrolabeCanvas.astro";
 
 interface Props {
   title: string;
   bodyClass?: string;
+  astrolabeStage?: "hero" | "system" | "hidden";
 }
 
-const { title, bodyClass = "" } = Astro.props;
+const { title, bodyClass = "", astrolabeStage = "hero" } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,6 +24,7 @@ const { title, bodyClass = "" } = Astro.props;
       content="本科教务系统：学生选课、退课、课表、成绩查询与教师成绩管理。"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <ClientRouter />
     <script is:inline>
       (function () {
         try {
@@ -36,7 +40,8 @@ const { title, bodyClass = "" } = Astro.props;
     <title>{title} · 本科教务系统</title>
     <slot name="head" />
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass} data-astrolabe-stage={astrolabeStage}>
+    <AstrolabeCanvas />
     <a class="skip-link" href="#main">跳到主要内容</a>
     <slot />
     <script>

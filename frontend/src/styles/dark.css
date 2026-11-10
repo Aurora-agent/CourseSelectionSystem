@@ -112,7 +112,7 @@ html[data-theme="dark"] .user-avatar {
 }
 
 html[data-theme="dark"] .login-page {
-  background: var(--canvas);
+  background: transparent;
 }
 
 html[data-theme="dark"] .login-page::before {

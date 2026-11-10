@@ -1,0 +1,21 @@
+---
+/**
+ * 全站常驻的星轨浑天球背景。
+ * transition:persist 让画布在 Astro 页面切换时不被销毁重建。
+ */
+---
+
+<div
+  class="astrolabe"
+  data-astrolabe
+  aria-hidden="true"
+  transition:persist="global-astrolabe"
+>
+  <canvas data-astrolabe-canvas></canvas>
+</div>
+
+<script>
+  import { initAstrolabe } from "../lib/astrolabe";
+
+  initAstrolabe();
+</script>

@@ -1,3 +1,4 @@
+import { navigate } from "astro:transitions/client";
 import { ApiError, getAccessToken, getStoredUser, loginRequest } from "../lib/api";
 import { homeForRole } from "../lib/auth";
 import { $, setButtonLoading } from "../lib/dom";
@@ -9,6 +10,109 @@ const passwordInput = $("#password") as HTMLInputElement | null;
 const submitButton = $("#login-submit") as HTMLButtonElement | null;
 const errorBox = $("#login-error");
 const togglePassword = $("#toggle-password") as HTMLButtonElement | null;
+const loginPage = $(".login-page") as HTMLElement | null;
+
+type LoginStage = "hero" | "login";
+
+let loginStage: LoginStage = "hero";
+
+function setLoginStage(next: LoginStage): void {
+  if (loginStage === next) return;
+  loginStage = next;
+  loginPage?.setAttribute("data-login-stage", next);
+  window.dispatchEvent(new CustomEvent("astrolabe:stage", { detail: next }));
+}
+
+function bindStageNavigation(): void {
+  const controller = new AbortController();
+  const { signal } = controller;
+  let wheelLockedUntil = 0;
+  let touchStartY: number | null = null;
+
+  const enterLogin = (): void => {
+    setLoginStage("login");
+  };
+
+  const backToHero = (): void => {
+    setLoginStage("hero");
+  };
+
+  window.addEventListener(
+    "wheel",
+    (event) => {
+      const now = Date.now();
+      if (now < wheelLockedUntil) return;
+      if (loginStage === "hero" && event.deltaY > 24) {
+        wheelLockedUntil = now + 650;
+        enterLogin();
+      } else if (loginStage === "login" && event.deltaY < -32) {
+        wheelLockedUntil = now + 650;
+        backToHero();
+      }
+    },
+    { passive: true, signal },
+  );
+
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (loginStage === "hero" && ["ArrowDown", "PageDown", " "].includes(event.key)) {
+        event.preventDefault();
+        enterLogin();
+      } else if (
+        loginStage === "login" &&
+        ["ArrowUp", "PageUp", "Escape"].includes(event.key)
+      ) {
+        event.preventDefault();
+        backToHero();
+      }
+    },
+    { signal },
+  );
+
+  loginPage?.addEventListener(
+    "click",
+    (event) => {
+      if (loginStage !== "hero") return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("a, button, input, select, textarea, label")) return;
+      enterLogin();
+    },
+    { signal },
+  );
+
+  loginPage?.addEventListener(
+    "touchstart",
+    (event) => {
+      touchStartY = event.touches[0]?.clientY ?? null;
+    },
+    { passive: true, signal },
+  );
+
+  loginPage?.addEventListener(
+    "touchend",
+    (event) => {
+      if (touchStartY === null) return;
+      const endY = event.changedTouches[0]?.clientY ?? touchStartY;
+      const deltaY = touchStartY - endY;
+      touchStartY = null;
+      if (loginStage === "hero" && deltaY > 40) enterLogin();
+      else if (loginStage === "login" && deltaY < -45) backToHero();
+    },
+    { passive: true, signal },
+  );
+
+  document.addEventListener(
+    "astro:before-swap",
+    () => {
+      controller.abort();
+    },
+    { once: true },
+  );
+}
+
+loginPage?.setAttribute("data-login-stage", "hero");
+bindStageNavigation();
 
 function existingSessionTarget(): string | null {
   const token = getAccessToken();
@@ -88,7 +192,9 @@ form?.addEventListener("submit", async (event) => {
 
   try {
     const data = await loginRequest(username, password);
-    window.location.replace(safeNext(data.user.role));
+    const target = safeNext(data.user.role);
+    window.dispatchEvent(new CustomEvent("astrolabe:stage", { detail: "system" }));
+    void navigate(target).catch(() => window.location.replace(target));
   } catch (error) {
     const message =
       error instanceof ApiError
