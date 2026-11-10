@@ -189,7 +189,7 @@ function startEngine(canvas: HTMLCanvasElement): void {
     const w = width;
     const h = height;
     const base = Math.min(w, h);
-    const wide = w >= 900;
+    const wide = w >= 1100;
     return {
       cx: wide ? w * 0.28 : w * 0.5,
       cy: wide ? h * 0.5 : h * 0.27,

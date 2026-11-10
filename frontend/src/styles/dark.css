@@ -129,8 +129,9 @@ html[data-theme="dark"] .login-card {
 }
 
 html[data-theme="dark"] .login-brand .brand-mark {
-  background: var(--accent);
-  color: #0f1115;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+  background: transparent;
+  color: var(--accent);
 }
 
 html[data-theme="dark"] .login-theme {

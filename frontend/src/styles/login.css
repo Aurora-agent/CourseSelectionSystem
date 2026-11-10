@@ -62,12 +62,15 @@ body.auth-body::-webkit-scrollbar {
   position: sticky;
   top: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.95fr);
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
   align-items: center;
-  gap: 4vw;
+  gap: clamp(40px, 6vw, 96px);
+  width: 100%;
+  max-width: 1180px;
   height: 100vh;
   height: 100dvh;
-  padding: 32px 6vw;
+  margin: 0 auto;
+  padding: 32px clamp(24px, 4vw, 56px);
   overflow: hidden;
 }
 
@@ -76,7 +79,8 @@ body.auth-body::-webkit-scrollbar {
   z-index: 1;
   grid-column: 2;
   justify-self: start;
-  width: min(420px, 100%);
+  width: 100%;
+  max-width: 420px;
   opacity: max(0, calc(var(--hero-progress) * 1.6 - 0.45));
   transform: translateX(calc((1 - var(--hero-progress)) * 44px));
   will-change: opacity, transform;
@@ -84,6 +88,28 @@ body.auth-body::-webkit-scrollbar {
 
 .login-page[data-login-stage="hero"] .login-shell {
   pointer-events: none;
+}
+
+.login-shell::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -84px;
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong));
+}
+
+.login-shell::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 2px);
+  left: -28px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .hero-ui {
@@ -94,25 +120,6 @@ body.auth-body::-webkit-scrollbar {
   opacity: max(0, calc(1 - var(--hero-progress) * 1.5));
   transform: translateY(calc(var(--hero-progress) * -22px));
   will-change: opacity, transform;
-}
-
-.hero-ui::before,
-.hero-ui::after {
-  content: "";
-  position: absolute;
-  left: 6vw;
-  right: 6vw;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent);
-  opacity: 0.8;
-}
-
-.hero-ui::before {
-  top: 72px;
-}
-
-.hero-ui::after {
-  bottom: 72px;
 }
 
 .hero-brand {
@@ -255,25 +262,12 @@ body.auth-body::-webkit-scrollbar {
 .hero-masthead {
   position: absolute;
   top: 50%;
-  left: 5vw;
+  left: 6vw;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
   transform: translateY(-50%);
-}
-
-.hero-masthead__seal {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: var(--canvas);
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1;
 }
 
 .hero-masthead__body {
@@ -402,10 +396,65 @@ body.auth-body::-webkit-scrollbar {
   opacity: var(--hero-progress);
 }
 
+.login-decor::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 96px 96px;
+  opacity: 0.35;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 30%, #000 78%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0 30%, #000 78%);
+}
+
+.login-chart {
+  position: fixed;
+  top: 50%;
+  right: -12vw;
+  width: min(74vw, 74vh);
+  height: auto;
+  color: var(--line-strong);
+  opacity: 0.55;
+  transform: translateY(-50%);
+}
+
+.login-coord {
+  position: fixed;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  opacity: 0.6;
+  text-transform: uppercase;
+}
+
+.login-coord--tl {
+  top: 11vh;
+  left: 7vw;
+}
+
+.login-coord--tr {
+  top: 14vh;
+  right: 7vw;
+}
+
+.login-coord--bl {
+  bottom: 20vh;
+  left: 8vw;
+}
+
+.login-coord--br {
+  bottom: 17vh;
+  right: 9vw;
+}
+
 .login-caption {
   position: absolute;
   bottom: 10vh;
-  left: 6vw;
+  left: max(6vw, calc((100vw - 1180px) / 2 + 56px));
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -422,7 +471,7 @@ body.auth-body::-webkit-scrollbar {
 .login-word {
   position: absolute;
   top: 50%;
-  right: 2.5vw;
+  right: max(2.5vw, calc((100vw - 1180px) / 2 - 40px));
   color: transparent;
   font-family: var(--font-display);
   font-size: clamp(30px, 3vw, 46px);
@@ -435,12 +484,20 @@ body.auth-body::-webkit-scrollbar {
 
 .login-constellation {
   position: absolute;
-  right: 8vw;
-  bottom: 12vh;
   width: clamp(110px, 12vw, 170px);
   height: auto;
   color: var(--line-strong);
   opacity: 0.5;
+}
+
+.login-constellation--tl {
+  top: 8vh;
+  left: 6vw;
+}
+
+.login-constellation--br {
+  right: 8vw;
+  bottom: 12vh;
 }
 
 .login-theme {
@@ -482,7 +539,11 @@ body.auth-body::-webkit-scrollbar {
 .login-brand .brand-mark {
   width: 40px;
   height: 40px;
-  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line-strong));
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  font-size: 17px;
 }
 
 .login-brand__text {
@@ -529,6 +590,22 @@ body.auth-body::-webkit-scrollbar {
   opacity: 0.85;
 }
 
+.login-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.login-card__meta span:last-child {
+  color: var(--muted-2);
+}
+
 .login-card h1 {
   margin: 0;
   font-family: var(--font-display);
@@ -555,6 +632,16 @@ body.auth-body::-webkit-scrollbar {
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 500;
+}
+
+.login-label-index {
+  display: inline-block;
+  margin-right: 6px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
 }
 
 .login-input-wrap {
@@ -640,7 +727,50 @@ body.auth-body::-webkit-scrollbar {
   display: block;
 }
 
-@media (max-width: 900px) {
+.login-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.login-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-status i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 14%, transparent);
+  animation: login-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes login-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+}
+
+@media (max-width: 1100px) {
   .login-stage {
     grid-template-columns: 1fr;
     padding: 28px 18px;
@@ -649,6 +779,11 @@ body.auth-body::-webkit-scrollbar {
   .login-shell {
     grid-column: 1;
     justify-self: center;
+  }
+
+  .login-shell::before,
+  .login-shell::after {
+    display: none;
   }
 
   .hero-brand {
@@ -672,8 +807,6 @@ body.auth-body::-webkit-scrollbar {
   }
 
   .hero-rail,
-  .hero-ui::before,
-  .hero-ui::after,
   .hero-masthead,
   .hero-word,
   .hero-orbit,
@@ -681,7 +814,13 @@ body.auth-body::-webkit-scrollbar {
   .hero-constellation,
   .login-caption,
   .login-word,
-  .login-constellation {
+  .login-constellation,
+  .login-chart,
+  .login-coord {
+    display: none;
+  }
+
+  .login-decor::before {
     display: none;
   }
 }
@@ -702,5 +841,23 @@ body.auth-body::-webkit-scrollbar {
 
   .login-brand {
     margin-bottom: 18px;
+  }
+}
+
+@media (max-height: 680px) {
+  .login-stage {
+    overflow-y: auto;
+  }
+
+  .login-card {
+    padding: 22px 26px 20px;
+  }
+
+  .login-brand {
+    margin-bottom: 12px;
+  }
+
+  .login-card h1 {
+    font-size: 26px;
   }
 }
