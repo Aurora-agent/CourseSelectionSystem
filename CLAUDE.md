@@ -75,6 +75,7 @@ user_docs/                作业原始要求（只读）
 - 前端视觉方向已选定 A+C+B 并实现学生/教师页面（2026-11-08）；报告与 ER 图未完成，不要声称全部完成。
 - 截图/浏览器自动化按 `docs/tooling.md`：优先系统 Chrome；Playwright 用系统 Python 或已有 venv，不要用 `npx` 自动安装。
 - 前端 UI 用中文；标识符、表名、接口字段用英文。
+- 前端已接入 Astro ClientRouter；页面脚本必须用 `onPageInit`（`src/lib/page-lifecycle.ts`）初始化，并在 init 内重新查询 DOM，不要在模块顶层缓存 DOM 引用；不要给带 `import` 的脚本加 `data-astro-rerun`。
 - 验收时按 `docs/design.md` 的“答辩演示主线”和 `docs/functional-list.md` 的异常清单逐项走一遍。
 
 ## 当前状态

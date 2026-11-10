@@ -12,11 +12,12 @@ import {
   weekdayName,
 } from "../lib/format";
 import { loadMeta, semesterText } from "../lib/meta";
+import { onPageInit } from "../lib/page-lifecycle";
 import type { MetaSemester, PageResult, TeachingClass } from "../lib/types";
 
-const container = $("#teacher-class-list");
-const semesterSelect = $("#semester") as HTMLSelectElement | null;
-const summary = $("#teacher-summary");
+let container: HTMLElement | null = null;
+let semesterSelect: HTMLSelectElement | null = null;
+let summary: HTMLElement | null = null;
 
 let requestSeq = 0;
 
@@ -138,6 +139,11 @@ async function init(): Promise<void> {
     return;
   }
 
+  container = $("#teacher-class-list");
+  semesterSelect = $("#semester") as HTMLSelectElement | null;
+  summary = $("#teacher-summary");
+  requestSeq = 0;
+
   const meta = await loadMeta();
   const semesters: MetaSemester[] = meta.semesters;
   if (semesterSelect) {
@@ -155,4 +161,4 @@ async function init(): Promise<void> {
   await fetchClasses();
 }
 
-void init();
+onPageInit("teacher-classes", "#teacher-class-list", init);

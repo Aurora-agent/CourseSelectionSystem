@@ -2,12 +2,13 @@ import { ApiError, apiGet, buildQuery } from "../lib/api";
 import { requireRole } from "../lib/auth";
 import { $, escapeHtml, showToast } from "../lib/dom";
 import { loadMeta, semesterText } from "../lib/meta";
+import { onPageInit } from "../lib/page-lifecycle";
 import { renderTimetable } from "../lib/timetable";
 import type { MetaSemester, TimetableResponse } from "../lib/types";
 
-const container = $("#timetable");
-const semesterSelect = $("#semester") as HTMLSelectElement | null;
-const metaLabel = $("#timetable-meta");
+let container: HTMLElement | null = null;
+let semesterSelect: HTMLSelectElement | null = null;
+let metaLabel: HTMLElement | null = null;
 
 let semesters: MetaSemester[] = [];
 let requestedSemesterId = "";
@@ -75,6 +76,13 @@ async function init(): Promise<void> {
     return;
   }
 
+  container = $("#timetable");
+  semesterSelect = $("#semester") as HTMLSelectElement | null;
+  metaLabel = $("#timetable-meta");
+  semesters = [];
+  requestedSemesterId = "";
+  requestSeq = 0;
+
   readState();
   const meta = await loadMeta();
   semesters = meta.semesters;
@@ -101,4 +109,4 @@ async function init(): Promise<void> {
   await load();
 }
 
-void init();
+onPageInit("teacher-timetable", "#timetable", init);

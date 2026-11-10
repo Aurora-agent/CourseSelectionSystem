@@ -2,15 +2,16 @@ import { navigate } from "astro:transitions/client";
 import { ApiError, getAccessToken, getStoredUser, loginRequest } from "../lib/api";
 import { homeForRole } from "../lib/auth";
 import { $, setButtonLoading } from "../lib/dom";
+import { onPageInit } from "../lib/page-lifecycle";
 import type { Role } from "../lib/types";
 
-const form = $("#login-form") as HTMLFormElement | null;
-const usernameInput = $("#username") as HTMLInputElement | null;
-const passwordInput = $("#password") as HTMLInputElement | null;
-const submitButton = $("#login-submit") as HTMLButtonElement | null;
-const errorBox = $("#login-error");
-const togglePassword = $("#toggle-password") as HTMLButtonElement | null;
-const loginPage = $(".login-page") as HTMLElement | null;
+let form: HTMLFormElement | null = null;
+let usernameInput: HTMLInputElement | null = null;
+let passwordInput: HTMLInputElement | null = null;
+let submitButton: HTMLButtonElement | null = null;
+let errorBox: HTMLElement | null = null;
+let togglePassword: HTMLButtonElement | null = null;
+let loginPage: HTMLElement | null = null;
 
 type LoginStage = "hero" | "login";
 
@@ -84,22 +85,11 @@ function bindScrollProgress(): void {
   applyProgress();
 }
 
-loginPage?.setAttribute("data-login-stage", "hero");
-loginPage
-  ?.querySelector<HTMLElement>(".login-shell")
-  ?.setAttribute("inert", "");
-bindScrollProgress();
-
 function existingSessionTarget(): string | null {
   const token = getAccessToken();
   const user = getStoredUser();
   if (!token || !user?.role) return null;
   return homeForRole(user.role);
-}
-
-const existingTarget = existingSessionTarget();
-if (existingTarget) {
-  window.location.replace(existingTarget);
 }
 
 function showError(message: string): void {
@@ -131,54 +121,84 @@ function safeNext(role: Role): string {
   return homeForRole(role);
 }
 
-togglePassword?.addEventListener("click", () => {
-  if (!passwordInput) return;
-  const nextShowing = passwordInput.type !== "text";
-  passwordInput.type = nextShowing ? "text" : "password";
-  togglePassword.setAttribute("aria-label", nextShowing ? "隐藏密码" : "显示密码");
-  togglePassword.setAttribute("aria-pressed", nextShowing ? "true" : "false");
-  togglePassword.setAttribute("title", nextShowing ? "隐藏密码" : "显示密码");
+function bindLogin(): void {
+  loginPage = $(".login-page") as HTMLElement | null;
+  form = $("#login-form") as HTMLFormElement | null;
+  usernameInput = $("#username") as HTMLInputElement | null;
+  passwordInput = $("#password") as HTMLInputElement | null;
+  submitButton = $("#login-submit") as HTMLButtonElement | null;
+  errorBox = $("#login-error");
+  togglePassword = $("#toggle-password") as HTMLButtonElement | null;
+  loginStage = "hero";
+  progressFrame = 0;
 
-  passwordInput.focus();
-});
+  loginPage?.setAttribute("data-login-stage", "hero");
+  loginPage
+    ?.querySelector<HTMLElement>(".login-shell")
+    ?.setAttribute("inert", "");
 
-usernameInput?.addEventListener("input", clearError);
-passwordInput?.addEventListener("input", clearError);
-
-form?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!usernameInput || !passwordInput || !submitButton) return;
-
-  const username = usernameInput.value.trim();
-  const password = passwordInput.value;
-
-  if (!username) {
-    showError("请输入学号或工号。");
-    usernameInput.focus();
-    return;
-  }
-  if (!password) {
-    showError("请输入密码。");
-    passwordInput.focus();
+  const target = existingSessionTarget();
+  if (target) {
+    window.location.replace(target);
     return;
   }
 
-  clearError();
-  setButtonLoading(submitButton, true, "正在登录…");
+  bindScrollProgress();
 
-  try {
-    const data = await loginRequest(username, password);
-    const target = safeNext(data.user.role);
-    window.dispatchEvent(new CustomEvent("astrolabe:stage", { detail: "system" }));
-    void navigate(target).catch(() => window.location.replace(target));
-  } catch (error) {
-    const message =
-      error instanceof ApiError
-        ? error.message
-        : "登录失败，请检查网络或稍后重试。";
-    showError(message);
-    passwordInput.select();
-  } finally {
-    setButtonLoading(submitButton, false);
+  const passwordToggle = togglePassword;
+  if (passwordToggle) {
+    passwordToggle.addEventListener("click", () => {
+      if (!passwordInput) return;
+      const nextShowing = passwordInput.type !== "text";
+      passwordInput.type = nextShowing ? "text" : "password";
+      passwordToggle.setAttribute("aria-label", nextShowing ? "隐藏密码" : "显示密码");
+      passwordToggle.setAttribute("aria-pressed", nextShowing ? "true" : "false");
+      passwordToggle.setAttribute("title", nextShowing ? "隐藏密码" : "显示密码");
+
+      passwordInput.focus();
+    });
   }
-});
+
+  usernameInput?.addEventListener("input", clearError);
+  passwordInput?.addEventListener("input", clearError);
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!usernameInput || !passwordInput || !submitButton) return;
+
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!username) {
+      showError("请输入学号或工号。");
+      usernameInput.focus();
+      return;
+    }
+    if (!password) {
+      showError("请输入密码。");
+      passwordInput.focus();
+      return;
+    }
+
+    clearError();
+    setButtonLoading(submitButton, true, "正在登录…");
+
+    try {
+      const data = await loginRequest(username, password);
+      const target = safeNext(data.user.role);
+      window.dispatchEvent(new CustomEvent("astrolabe:stage", { detail: "system" }));
+      void navigate(target).catch(() => window.location.replace(target));
+    } catch (error) {
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : "登录失败，请检查网络或稍后重试。";
+      showError(message);
+      passwordInput.select();
+    } finally {
+      setButtonLoading(submitButton, false);
+    }
+  });
+}
+
+onPageInit("login", ".login-page", bindLogin);

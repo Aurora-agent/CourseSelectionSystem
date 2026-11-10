@@ -22,19 +22,20 @@ import {
   weeksRange,
 } from "../lib/format";
 import { loadMeta, semesterText } from "../lib/meta";
+import { onPageInit } from "../lib/page-lifecycle";
 import type { Meta, PageResult, TeachingClass } from "../lib/types";
 
 const PAGE_SIZE = 15;
 
-const form = $("#filter-form") as HTMLFormElement | null;
-const keywordInput = $("#keyword") as HTMLInputElement | null;
-const departmentSelect = $("#department") as HTMLSelectElement | null;
-const weekdaySelect = $("#weekday") as HTMLSelectElement | null;
-const periodSelect = $("#period") as HTMLSelectElement | null;
-const onlyAvailable = $("#only-available") as HTMLInputElement | null;
-const list = $("#course-list");
-const summary = $("#result-summary");
-const pager = $("#pager");
+let form: HTMLFormElement | null = null;
+let keywordInput: HTMLInputElement | null = null;
+let departmentSelect: HTMLSelectElement | null = null;
+let weekdaySelect: HTMLSelectElement | null = null;
+let periodSelect: HTMLSelectElement | null = null;
+let onlyAvailable: HTMLInputElement | null = null;
+let list: HTMLElement | null = null;
+let summary: HTMLElement | null = null;
+let pager: HTMLElement | null = null;
 
 let page = 1;
 let total = 0;
@@ -498,6 +499,21 @@ async function init(): Promise<void> {
     return;
   }
 
+  form = $("#filter-form") as HTMLFormElement | null;
+  keywordInput = $("#keyword") as HTMLInputElement | null;
+  departmentSelect = $("#department") as HTMLSelectElement | null;
+  weekdaySelect = $("#weekday") as HTMLSelectElement | null;
+  periodSelect = $("#period") as HTMLSelectElement | null;
+  onlyAvailable = $("#only-available") as HTMLInputElement | null;
+  list = $("#course-list");
+  summary = $("#result-summary");
+  pager = $("#pager");
+
+  page = 1;
+  total = 0;
+  items = [];
+  requestSeq = 0;
+
   readUrl();
   bindEvents();
   const meta = await loadMeta();
@@ -506,4 +522,4 @@ async function init(): Promise<void> {
   await fetchClasses();
 }
 
-void init();
+onPageInit("student-classes", "#course-list", init);

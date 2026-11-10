@@ -97,6 +97,14 @@ const guardScript = `
 
   <script>
     import { initShell } from "../lib/auth";
-    initShell();
+
+    function initShellOnce(): void {
+      if (document.body.dataset.shellReady === "true") return;
+      document.body.dataset.shellReady = "true";
+      initShell();
+    }
+
+    initShellOnce();
+    document.addEventListener("astro:page-load", initShellOnce);
   </script>
 </BaseLayout>

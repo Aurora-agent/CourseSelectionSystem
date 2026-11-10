@@ -47,6 +47,7 @@ const { title, bodyClass = "", astrolabeStage = "hero" } = Astro.props;
     <script>
       import { initTheme } from "../lib/theme";
       initTheme();
+      document.addEventListener("astro:page-load", initTheme);
     </script>
   </body>
 </html>

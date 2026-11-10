@@ -2,9 +2,10 @@ import { ApiError, apiGet, getStoredUser } from "../lib/api";
 import { requireRole } from "../lib/auth";
 import { $, escapeHtml, showToast } from "../lib/dom";
 import { genderLabel, initials } from "../lib/format";
+import { onPageInit } from "../lib/page-lifecycle";
 import type { StudentProfile } from "../lib/types";
 
-const card = $("#profile-card");
+let card: HTMLElement | null = null;
 
 function render(profile: StudentProfile): void {
   if (!card) return;
@@ -54,6 +55,8 @@ async function init(): Promise<void> {
     return;
   }
 
+  card = $("#profile-card");
+
   try {
     const profile = await apiGet<StudentProfile>("/student/profile");
     render(profile);
@@ -70,4 +73,4 @@ async function init(): Promise<void> {
   }
 }
 
-void init();
+onPageInit("student-profile", "#profile-card", init);

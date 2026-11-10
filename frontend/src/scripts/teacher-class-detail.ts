@@ -17,6 +17,7 @@ import {
   weekdayName,
   weeksRange,
 } from "../lib/format";
+import { onPageInit } from "../lib/page-lifecycle";
 import type {
   ClassStats,
   GradeItem,
@@ -35,8 +36,9 @@ interface DraftItem {
   sort_order: string;
 }
 
-const root = $("#class-detail");
-const classId = Number(root?.dataset.classId || 0);
+let root: HTMLElement | null = null;
+let classId = 0;
+let hashHandler: (() => void) | null = null;
 
 let classInfo: TeachingClass | null = null;
 let students: TeacherStudent[] = [];
@@ -801,6 +803,16 @@ async function init(): Promise<void> {
     return;
   }
 
+  root = $("#class-detail");
+  classId = Number(root?.dataset.classId || 0);
+  classInfo = null;
+  students = [];
+  gradeItems = [];
+  matrix = null;
+  stats = null;
+  editingItems = false;
+  draftItems = [];
+
   if (!Number.isFinite(classId) || classId <= 0) {
     window.location.replace("/teacher/classes");
     return;
@@ -829,10 +841,12 @@ async function init(): Promise<void> {
 
   const hash = window.location.hash.replace("#", "") as TabName;
   activateTab(["students", "items", "grades", "stats"].includes(hash) ? hash : "students");
-  window.addEventListener("hashchange", () => {
+  if (hashHandler) window.removeEventListener("hashchange", hashHandler);
+  hashHandler = () => {
     const next = window.location.hash.replace("#", "") as TabName;
     if (["students", "items", "grades", "stats"].includes(next)) activateTab(next);
-  });
+  };
+  window.addEventListener("hashchange", hashHandler);
 }
 
-void init();
+onPageInit("teacher-class-detail", "#class-detail", init);

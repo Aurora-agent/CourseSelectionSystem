@@ -101,3 +101,11 @@ public/             favicon 等静态资源
 - 登录页装饰由 `login.css` 的 `.hero-ui`、`.login-decor` 与 `login-page::after` 星点底纹实现；登录卡在右侧栏内左对齐，避免过于贴边。
 - 登录成功后通过 `astro:transitions/client` 的 `navigate()` 进入系统，保证画布不刷新；新增页面脚本应使用 `astro:page-load` 或 `astro:before-swap` 处理客户端导航。
 - `prefers-reduced-motion: reduce` 下不启动 `requestAnimationFrame`，只渲染静态帧。
+
+## 12. 客户端导航与页面脚本
+
+- 页面脚本统一通过 `src/lib/page-lifecycle.ts` 的 `onPageInit(pageKey, rootSelector, init)` 初始化。
+- `init` 内部必须重新查询 DOM 元素；不要在模块顶层缓存 `const el = $("#...")`，因为客户端导航后旧节点会被替换。
+- 同一个页面再次访问时，模块可能被浏览器缓存而不重新执行；`onPageInit` 会监听 `astro:page-load`，用 body 上的 `pageInit` 标记避免重复绑定。
+- 不要给带 `import` 的 `<script>` 添加 `data-astro-rerun`：Astro 会把它当作普通脚本执行，报 `Cannot use import statement outside a module`。
+- `AppLayout` 的 `initShell` 与 `BaseLayout` 的 `initTheme` 也会在 `astro:page-load` 后重跑；`auth-ok` 必须每次导航后重新添加，否则 `.app-body` 会被 `visibility: hidden` 隐藏。

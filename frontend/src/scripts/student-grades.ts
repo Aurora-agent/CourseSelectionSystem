@@ -10,12 +10,13 @@ import {
   semesterName,
 } from "../lib/format";
 import { loadMeta, semesterText } from "../lib/meta";
+import { onPageInit } from "../lib/page-lifecycle";
 import type { MetaSemester, StudentEnrollmentGrade, StudentGradeGroup } from "../lib/types";
 
-const container = $("#grades-container");
-const semesterSelect = $("#semester") as HTMLSelectElement | null;
-const summary = $("#grades-summary");
-const printButton = $("#print-grades") as HTMLButtonElement | null;
+let container: HTMLElement | null = null;
+let semesterSelect: HTMLSelectElement | null = null;
+let summary: HTMLElement | null = null;
+let printButton: HTMLButtonElement | null = null;
 
 let semesters: MetaSemester[] = [];
 let requestSeq = 0;
@@ -176,12 +177,20 @@ async function init(): Promise<void> {
     return;
   }
 
+  container = $("#grades-container");
+  semesterSelect = $("#semester") as HTMLSelectElement | null;
+  summary = $("#grades-summary");
+  printButton = $("#print-grades") as HTMLButtonElement | null;
+  semesters = [];
+  requestSeq = 0;
+
   const meta = await loadMeta();
   semesters = meta.semesters;
 
   const urlSemester = new URLSearchParams(window.location.search).get("semester_id") || "";
-  if (semesterSelect) {
-    semesterSelect.innerHTML =
+  const select = semesterSelect;
+  if (select) {
+    select.innerHTML =
       '<option value="">全部学期</option>' +
       semesters
         .map(
@@ -190,12 +199,12 @@ async function init(): Promise<void> {
         )
         .join("");
     if (urlSemester && semesters.some((semester) => String(semester.id) === urlSemester)) {
-      semesterSelect.value = urlSemester;
+      select.value = urlSemester;
     }
 
-    semesterSelect.addEventListener("change", () => {
+    select.addEventListener("change", () => {
       const params = new URLSearchParams(window.location.search);
-      if (semesterSelect.value) params.set("semester_id", semesterSelect.value);
+      if (select.value) params.set("semester_id", select.value);
       else params.delete("semester_id");
       const query = params.toString();
       history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
@@ -207,4 +216,4 @@ async function init(): Promise<void> {
   await fetchGrades();
 }
 
-void init();
+onPageInit("student-grades", "#grades-container", init);
