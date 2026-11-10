@@ -132,6 +132,7 @@ function startEngine(canvas: HTMLCanvasElement): void {
     stage: readStage() as AstrolabeStage,
     dark: isDark(),
     reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    progress: 0,
   };
 
   const anim = {
@@ -170,42 +171,64 @@ function startEngine(canvas: HTMLCanvasElement): void {
     );
   }
 
+  function heroTarget(): StageTarget {
+    const w = width;
+    const h = height;
+    const base = Math.min(w, h);
+    return {
+      cx: w * 0.5,
+      cy: h * 0.47,
+      scale: base * 0.3,
+      opacity: 1,
+      speed: 0.0042,
+      parallax: 1,
+    };
+  }
+
+  function loginTarget(): StageTarget {
+    const w = width;
+    const h = height;
+    const base = Math.min(w, h);
+    const wide = w >= 900;
+    return {
+      cx: wide ? w * 0.28 : w * 0.5,
+      cy: wide ? h * 0.5 : h * 0.27,
+      scale: base * (wide ? 0.27 : 0.22),
+      opacity: wide ? 0.96 : 0.24,
+      speed: 0.0028,
+      parallax: wide ? 1 : 0.2,
+    };
+  }
+
+  function blendTargets(from: StageTarget, to: StageTarget, progress: number): StageTarget {
+    const t = Math.max(0, Math.min(1, progress));
+    return {
+      cx: from.cx + (to.cx - from.cx) * t,
+      cy: from.cy + (to.cy - from.cy) * t,
+      scale: from.scale + (to.scale - from.scale) * t,
+      opacity: from.opacity + (to.opacity - from.opacity) * t,
+      speed: from.speed + (to.speed - from.speed) * t,
+      parallax: from.parallax + (to.parallax - from.parallax) * t,
+    };
+  }
+
   function targetForStage(): StageTarget {
     const w = width;
     const h = height;
     const base = Math.min(w, h);
 
-    if (state.stage === "hero") {
-      return {
-        cx: w * 0.5,
-        cy: h * 0.47,
-        scale: base * 0.3,
-        opacity: 1,
-        speed: 0.0022,
-        parallax: 1,
-      };
-    }
-
-    if (state.stage === "login") {
-      const wide = w >= 900;
-      return {
-        cx: wide ? w * 0.28 : w * 0.5,
-        cy: wide ? h * 0.5 : h * 0.27,
-        scale: base * (wide ? 0.22 : 0.18),
-        opacity: wide ? 0.96 : 0.22,
-        speed: 0.0018,
-        parallax: wide ? 1 : 0.2,
-      };
+    if (state.stage === "hero" || state.stage === "login") {
+      return blendTargets(heroTarget(), loginTarget(), state.progress);
     }
 
     if (state.stage === "system") {
       return {
-        cx: w * 0.76,
-        cy: h * 0.52,
-        scale: base * 0.42,
-        opacity: state.dark ? 0.22 : 0.16,
-        speed: 0.0007,
-        parallax: 0.12,
+        cx: w * 0.86,
+        cy: h * 0.64,
+        scale: base * 0.62,
+        opacity: state.dark ? 0.34 : 0.27,
+        speed: 0.0009,
+        parallax: 0.1,
       };
     }
 
@@ -502,6 +525,9 @@ function startEngine(canvas: HTMLCanvasElement): void {
     state.stage = readStage();
     state.dark = isDark();
     state.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (state.stage === "hero" || state.stage === "login") {
+      state.progress = 0;
+    }
     refreshPalette();
     resize();
     if (state.reduced) {
@@ -516,6 +542,13 @@ function startEngine(canvas: HTMLCanvasElement): void {
     const detail = (event as CustomEvent<unknown>).detail;
     if (!isStage(detail)) return;
     state.stage = detail;
+    if (state.reduced) renderStatic();
+  });
+
+  window.addEventListener("astrolabe:progress", (event) => {
+    const value = Number((event as CustomEvent<unknown>).detail);
+    if (!Number.isFinite(value)) return;
+    state.progress = Math.max(0, Math.min(1, value));
     if (state.reduced) renderStatic();
   });
 

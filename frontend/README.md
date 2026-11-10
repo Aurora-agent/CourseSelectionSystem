@@ -94,9 +94,10 @@ public/             favicon 等静态资源
 - 组件：`src/components/AstrolabeCanvas.astro`；渲染引擎：`src/lib/astrolabe.ts`；样式：`src/styles/astrolabe.css`。
 - 全站只保留一个 Canvas，挂在 `BaseLayout` 中，通过 Astro `<ClientRouter />` 与 `transition:persist="global-astrolabe"` 在页面导航时保持不重建。
 - 三幕状态：
-  - `hero`：全屏居中，仅显示球体，没有文字提示。
-  - `login`：滚轮下滑、方向键、触摸滑动或点击进入；球体左移到登录卡左侧。
-  - `system`：球体移到右侧背景，透明度约 0.16（深色 0.22），转速降到约 `0.0007`/帧，避免干扰阅读。
+  - `hero`：全屏居中球体，配竖排品牌刊头（教印章 + 本科教务系统 + 选课/课表/成绩）、描边艺术字 CHRONO、星座连线、外围虚线轨道、00/06/12/18 刻度与星点底纹。
+  - `login`：登录页真实滚动 200vh，滚动进度通过 `--hero-progress` 从 0 连续过渡到 1；开屏装饰渐隐，登录卡渐显并左移，球体同步左移、放大。滚动、方向键、触摸、点击都可进入。
+  - `system`：球体移到右下角背景，尺寸约 `0.62 × min(宽, 高)`，浅色透明度 0.27（深色 0.34），转速降到约 `0.0009`/帧，避免干扰阅读。
 - 球体由原生 Canvas 2D 绘制：斐波那契球面点、经纬线、三条陀螺环、72 格外围刻度环和抽象几何节点；不使用旋转文字环，也不引入动画库。
+- 登录页装饰由 `login.css` 的 `.hero-ui`、`.login-decor` 与 `login-page::after` 星点底纹实现；登录卡在右侧栏内左对齐，避免过于贴边。
 - 登录成功后通过 `astro:transitions/client` 的 `navigate()` 进入系统，保证画布不刷新；新增页面脚本应使用 `astro:page-load` 或 `astro:before-swap` 处理客户端导航。
 - `prefers-reduced-motion: reduce` 下不启动 `requestAnimationFrame`，只渲染静态帧。

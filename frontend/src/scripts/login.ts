@@ -15,60 +15,50 @@ const loginPage = $(".login-page") as HTMLElement | null;
 type LoginStage = "hero" | "login";
 
 let loginStage: LoginStage = "hero";
+let progressFrame = 0;
 
 function setLoginStage(next: LoginStage): void {
   if (loginStage === next) return;
   loginStage = next;
   loginPage?.setAttribute("data-login-stage", next);
+  loginPage
+    ?.querySelector<HTMLElement>(".login-shell")
+    ?.toggleAttribute("inert", next === "hero");
   window.dispatchEvent(new CustomEvent("astrolabe:stage", { detail: next }));
 }
 
-function bindStageNavigation(): void {
+function readProgress(): number {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  if (max <= 0) return 0;
+  return Math.max(0, Math.min(1, window.scrollY / max));
+}
+
+function applyProgress(): void {
+  const progress = readProgress();
+  loginPage?.style.setProperty("--hero-progress", progress.toFixed(4));
+  setLoginStage(progress > 0.5 ? "login" : "hero");
+  window.dispatchEvent(new CustomEvent("astrolabe:progress", { detail: progress }));
+}
+
+function scheduleProgress(): void {
+  if (progressFrame) return;
+  progressFrame = requestAnimationFrame(() => {
+    progressFrame = 0;
+    applyProgress();
+  });
+}
+
+function bindScrollProgress(): void {
   const controller = new AbortController();
   const { signal } = controller;
-  let wheelLockedUntil = 0;
-  let touchStartY: number | null = null;
 
-  const enterLogin = (): void => {
-    setLoginStage("login");
-  };
+  if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+  }
+  window.scrollTo(0, 0);
 
-  const backToHero = (): void => {
-    setLoginStage("hero");
-  };
-
-  window.addEventListener(
-    "wheel",
-    (event) => {
-      const now = Date.now();
-      if (now < wheelLockedUntil) return;
-      if (loginStage === "hero" && event.deltaY > 24) {
-        wheelLockedUntil = now + 650;
-        enterLogin();
-      } else if (loginStage === "login" && event.deltaY < -32) {
-        wheelLockedUntil = now + 650;
-        backToHero();
-      }
-    },
-    { passive: true, signal },
-  );
-
-  window.addEventListener(
-    "keydown",
-    (event) => {
-      if (loginStage === "hero" && ["ArrowDown", "PageDown", " "].includes(event.key)) {
-        event.preventDefault();
-        enterLogin();
-      } else if (
-        loginStage === "login" &&
-        ["ArrowUp", "PageUp", "Escape"].includes(event.key)
-      ) {
-        event.preventDefault();
-        backToHero();
-      }
-    },
-    { signal },
-  );
+  window.addEventListener("scroll", scheduleProgress, { passive: true, signal });
+  window.addEventListener("resize", scheduleProgress, { passive: true, signal });
 
   loginPage?.addEventListener(
     "click",
@@ -76,43 +66,29 @@ function bindStageNavigation(): void {
       if (loginStage !== "hero") return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("a, button, input, select, textarea, label")) return;
-      enterLogin();
+      window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
     },
     { signal },
-  );
-
-  loginPage?.addEventListener(
-    "touchstart",
-    (event) => {
-      touchStartY = event.touches[0]?.clientY ?? null;
-    },
-    { passive: true, signal },
-  );
-
-  loginPage?.addEventListener(
-    "touchend",
-    (event) => {
-      if (touchStartY === null) return;
-      const endY = event.changedTouches[0]?.clientY ?? touchStartY;
-      const deltaY = touchStartY - endY;
-      touchStartY = null;
-      if (loginStage === "hero" && deltaY > 40) enterLogin();
-      else if (loginStage === "login" && deltaY < -45) backToHero();
-    },
-    { passive: true, signal },
   );
 
   document.addEventListener(
     "astro:before-swap",
     () => {
       controller.abort();
+      cancelAnimationFrame(progressFrame);
+      if ("scrollRestoration" in history) history.scrollRestoration = "auto";
     },
     { once: true },
   );
+
+  applyProgress();
 }
 
 loginPage?.setAttribute("data-login-stage", "hero");
-bindStageNavigation();
+loginPage
+  ?.querySelector<HTMLElement>(".login-shell")
+  ?.setAttribute("inert", "");
+bindScrollProgress();
 
 function existingSessionTarget(): string | null {
   const token = getAccessToken();
