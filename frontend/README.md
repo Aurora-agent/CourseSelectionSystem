@@ -109,3 +109,11 @@ public/             favicon 等静态资源
 - 同一个页面再次访问时，模块可能被浏览器缓存而不重新执行；`onPageInit` 会监听 `astro:page-load`，用 body 上的 `pageInit` 标记避免重复绑定。
 - 不要给带 `import` 的 `<script>` 添加 `data-astro-rerun`：Astro 会把它当作普通脚本执行，报 `Cannot use import statement outside a module`。
 - `AppLayout` 的 `initShell` 与 `BaseLayout` 的 `initTheme` 也会在 `astro:page-load` 后重跑；`auth-ok` 必须每次导航后重新添加，否则 `.app-body` 会被 `visibility: hidden` 隐藏。
+
+## 13. 当前状态（2026-11-10）
+
+- 学生端：选课、我的课表、成绩查询、个人信息已完成；成绩查询移除打印/导出入口，成绩卡片统一为相同宽高。
+- 教师端：我的课程、我的课表、个人信息、教学班详情（名单/成绩项/成绩/统计）已完成。
+- 登录页：开屏星轨球、滚动渐隐渐现、星图刻度/网格/坐标背景、登录卡信息层次已完成。
+- 全站：Astro ClientRouter + `transition:persist` 贯穿；页面脚本使用 `onPageInit`，重复进入栏目不再需要刷新。
+- 尚未完成：ER 图、系统功能模块图、关键功能时序图、项目报告。
