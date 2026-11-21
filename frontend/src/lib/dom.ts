@@ -31,6 +31,12 @@ export function debounce<A extends unknown[]>(
 export function detailText(detail: unknown): string {
   if (!detail) return "";
   if (typeof detail === "string") return detail;
+  if (typeof detail === "object") {
+    const empty = Array.isArray(detail)
+      ? detail.length === 0
+      : Object.keys(detail as Record<string, unknown>).length === 0;
+    if (empty) return "";
+  }
   try {
     const text = JSON.stringify(detail);
     return text.length > 220 ? `${text.slice(0, 220)}…` : text;

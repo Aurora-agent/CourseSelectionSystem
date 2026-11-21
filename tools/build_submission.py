@@ -5,8 +5,8 @@
     python tools/build_submission.py
 
 输出：
-    submission/第x组_软件功能清单.xlsx
-    submission/第x组_学生选课管理系统.docx
+    submission/第16组_软件功能清单.xlsx
+    submission/第16组_学生选课管理系统.docx
     submission/assets/功能清单_第N页.png
 """
 
@@ -30,8 +30,8 @@ from openpyxl.utils import get_column_letter
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "submission"
 ASSETS = OUT / "assets"
-XLSX = OUT / "第x组_软件功能清单.xlsx"
-DOCX = OUT / "第x组_学生选课管理系统.docx"
+XLSX = OUT / "第16组_软件功能清单.xlsx"
+DOCX = OUT / "第16组_学生选课管理系统.docx"
 
 PAGE_W, PAGE_H = 3000, 2120
 FONT_DIR = Path("C:/Windows/Fonts")
@@ -47,7 +47,7 @@ TITLE_PX = 56
 LINE_H = 42
 CELL_PAD = 8
 
-GROUP = "第x组"
+GROUP = "第16组"
 PROJECT = "学生选课管理系统"
 
 HEADERS = ["需求编号", "需求名称", "需求描述", "约束条件", "输入", "处理", "输出"]

@@ -70,31 +70,36 @@ def main():
     status, payload = call("GET", "/api/student/classes?page_size=100", token)
     show("张三检索当前学期教学班", status, payload)
     classes = payload["results"]
-    cs101 = find_class(classes, "2026F-CS101-01")
-    cs101_02 = find_class(classes, "2026F-CS101-02")
-    cs102 = find_class(classes, "2026F-CS102-01")
-    math = find_class(classes, "2026F-MATH101-01")
+    db_01 = find_class(classes, "2026F-301038010-01")
+    db_02 = find_class(classes, "2026F-301038010-02")
+    ds_full = find_class(classes, "2026F-301038020-01")
 
-    if cs101:
+    if db_01:
         status, payload = call(
-            "POST", f"/api/student/classes/{cs101['id']}/select", token
+            "POST", f"/api/student/classes/{db_01['id']}/select", token
         )
         show("重复选择已选教学班", status, payload)
-    if cs101_02:
+    if db_02:
         status, payload = call(
-            "POST", f"/api/student/classes/{cs101_02['id']}/select", token
+            "POST", f"/api/student/classes/{db_02['id']}/select", token
         )
         show("同学期同课程选第二个班", status, payload)
-    if cs102:
+    if ds_full:
         status, payload = call(
-            "POST", f"/api/student/classes/{cs102['id']}/select", token
+            "POST", f"/api/student/classes/{ds_full['id']}/select", token
         )
         show("选择已满教学班", status, payload)
-    if math:
+
+    # 张三已选课程没有可冲突的空余教学班；用吴十演示时间冲突。
+    conflict_token = login("2024008", "student123")
+    status, payload = call("GET", "/api/student/classes?page_size=100", conflict_token)
+    classes = payload["results"] if status == 200 else []
+    comp_02 = find_class(classes, "2026F-301038100-02")
+    if comp_02:
         status, payload = call(
-            "POST", f"/api/student/classes/{math['id']}/select", token
+            "POST", f"/api/student/classes/{comp_02['id']}/select", conflict_token
         )
-        show("选择时间冲突教学班", status, payload)
+        show("吴十选择时间冲突教学班（编译原理 02 与 Web 应用开发 01 同为周五 7-8 节）", status, payload)
 
     status, payload = call("GET", "/api/student/timetable?week=3", token)
     show("张三第 3 周课表", status, payload)

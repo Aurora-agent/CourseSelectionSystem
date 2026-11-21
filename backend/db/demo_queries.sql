@@ -89,7 +89,7 @@ SELECT student_no,
        rank_no
 FROM v_class_score_rank
 WHERE teaching_class_id = (
-    SELECT id FROM teaching_class WHERE class_code = '2026F-CS101-01'
+    SELECT id FROM teaching_class WHERE class_code = '2026F-301038010-01'
 )
 ORDER BY rank_no;
 
