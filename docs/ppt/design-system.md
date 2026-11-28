@@ -5,6 +5,7 @@
 - 生成方式：PptxGenJS；16:9；所有文本、形状、表格、图表可编辑
 - 视觉同源：`frontend/src/styles/tokens.css` 的 A+C+B 设计 token
 - 参考：`docs/ppt/theme-research.md`、`docs/ppt/outline.md`
+- 成品：`submission/第16组_答辩PPT.pptx`（18 页正文 + 2 页附录）
 
 ## 1. 画布与网格
 

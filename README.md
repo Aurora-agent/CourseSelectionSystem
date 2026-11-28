@@ -107,6 +107,8 @@ PUBLIC_API_BASE_URL=http://127.0.0.1:8000/api
 | [`docs/api.md`](docs/api.md) | REST 接口、错误码、前端页面 |
 | [`docs/functional-list.md`](docs/functional-list.md) | 功能清单与 SQL 查询清单 |
 | [`docs/demo-data.md`](docs/demo-data.md) | 演示数据规模与已知简化 |
+| [`docs/er-diagram.md`](docs/er-diagram.md) | ER 图 Mermaid 源码与关系说明 |
+| [`docs/ppt/README.md`](docs/ppt/README.md) | 答辩 PPT 结构、素材与重新生成说明 |
 | [`backend/README.md`](backend/README.md) | 后端初始化、接口摘要、演示账号 |
 | [`frontend/README.md`](frontend/README.md) | 前端运行、构建、认证与页面约定 |
 | [`Agent.md`](Agent.md) | 开发者与 AI 编码助手的工作约定 |
@@ -137,6 +139,21 @@ python scripts/demo_api.py
 ```bash
 psql -h localhost -U postgres -d course_selection -f backend/db/demo_queries.sql
 ```
+
+## 答辩材料
+
+- 答辩 PPT：`submission/第16组_答辩PPT.pptx`（18 页正文 + 2 页附录）
+- PPT 预览：`docs/ppt/preview.pdf`
+- ER 图：`docs/er-diagram.md`、`docs/er-diagram.svg`、`docs/er-diagram.png`
+- 重新生成 PPT：
+
+```bash
+cd tools/ppt
+npm install
+node build.js
+```
+
+生成结果写入 `docs/ppt/samples/`（本地产物，不纳入版本库）；需要提交时再复制到 `submission/第16组_答辩PPT.pptx`。封面成员名单和第 18 页分工占比仍为占位，替换后重新生成即可。
 
 ## 目录结构
 

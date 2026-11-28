@@ -36,3 +36,6 @@ Desktop.ini
 .design-tmp/
 *.log
 .claude/
+
+# PPT 本地生成产物（提交版在 submission/）
+docs/ppt/samples/
