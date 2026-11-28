@@ -13,6 +13,7 @@ import {
   addCard,
   addNumberedItem,
   addScreenshot,
+  addCodeBlock,
   addNotes,
 } from "./layouts.js";
 
@@ -97,6 +98,35 @@ function addBox(slide, { x, y, w, h, title, lines = [], accent = C.accent, fill 
       { size: 9.5, color: C.muted, line: 1.25 },
     );
   }
+}
+
+function addTable(slide, { x, y, w, colW, rows, fontSize = 10.5, rowH = 0.32, header = true }) {
+  const tableRows = rows.map((row, ri) =>
+    row.map((cell) => {
+      if (typeof cell === "object" && cell !== null) {
+        return { text: cell.text, options: { fontSize, ...cell.options } };
+      }
+      const isHeader = header && ri === 0;
+      return {
+        text: String(cell),
+        options: isHeader
+          ? { bold: true, color: C.muted, fill: { color: C.surface2 }, fontSize: fontSize - 0.5 }
+          : { color: C.inkSoft, fontSize },
+      };
+    }),
+  );
+  slide.addTable(tableRows, {
+    x,
+    y,
+    w,
+    colW,
+    rowH,
+    border: { type: "solid", color: C.line, pt: 0.5 },
+    fontFace: FONT.body,
+    valign: "middle",
+    margin: 0.06,
+    autoPage: false,
+  });
 }
 
 // 01 封面
@@ -483,41 +513,665 @@ function slideScreenshot(pptx) {
     kicker: "04 系统实现",
     title: "系统界面",
     section: "04",
-    subtitle: "学生端和教师端使用同一套课表组件。",
+    subtitle: "学生选课、课表和教师成绩录入页面。",
   });
 
-  addScreenshot(s, {
-    path: path.join(ASSETS, "screenshots/student-timetable.png"),
-    x: 0.9,
-    y: 1.9,
-    w: 7.3,
-    h: 4.56,
-    caption: "学生端「我的课表」· 2024001 张三 · 2026-2027 秋季",
+  const shots = [
+    {
+      x: 0.9,
+      path: path.join(ASSETS, "screenshots/student-classes.png"),
+      caption: "学生端 · 选课",
+      title: "检索教学班",
+      body: "按课程号、课程名、学院和时间筛选；在列表中选课或退课。",
+    },
+    {
+      x: 4.83,
+      path: path.join(ASSETS, "screenshots/student-timetable.png"),
+      caption: "学生端 · 我的课表",
+      title: "查看课表",
+      body: "5×12 网格；左侧节次时间从 period 表读取。",
+    },
+    {
+      x: 8.76,
+      path: path.join(ASSETS, "screenshots/teacher-class-grades.png"),
+      caption: "教师端 · 成绩录入",
+      title: "录入成绩",
+      body: "行是学生，列是成绩项；保存时批量提交。",
+    },
+  ];
+  shots.forEach((shot) => {
+    addScreenshot(s, {
+      path: shot.path,
+      x: shot.x,
+      y: 1.9,
+      w: 3.66,
+      h: 2.29,
+      caption: shot.caption,
+    });
+    addText(s, shot.title, { x: shot.x, y: 4.5, w: 3.66, h: 0.28 }, { size: 13, color: C.ink, bold: true });
+    addText(s, shot.body, { x: shot.x, y: 4.82, w: 3.66, h: 0.62 }, { size: 9.8, color: C.muted, line: 1.35 });
+  });
+
+  addText(
+    s,
+    "截图使用演示账号 2024001 和 T001；页面数据由 seed_demo 生成。",
+    { x: 0.9, y: 6.0, w: 11.5, h: 0.3 },
+    { size: 10, color: C.muted },
+  );
+  addFooter(s, 14, TOTAL_PAGES);
+  addNotes(s, "这一页看三个页面。学生选课页可以按课程号、课程名、学院和时间筛选；课表按 5×12 网格展示，左侧时间来自节次表；教师成绩录入用表格，行是学生，列是成绩项，保存时一次提交。");
+}
+
+// 06 系统功能
+function slideFunctions(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "02 系统设计",
+    title: "系统功能",
+    section: "02",
+    subtitle: "提交版功能清单共 18 项。",
+  });
+
+  const cards = [
+    {
+      x: 0.9,
+      accent: C.sky,
+      title: "学生端",
+      lines: ["登录与权限", "检索教学班", "选课与退课", "我的课表", "成绩查询", "个人信息"],
+    },
+    {
+      x: 4.83,
+      accent: C.olive,
+      title: "教师端",
+      lines: ["我的课程", "学生名单", "成绩项配置", "成绩录入", "班级统计", "教师课表"],
+    },
+    {
+      x: 8.76,
+      accent: C.accent,
+      title: "管理端",
+      lines: ["基础数据维护", "教学班管理", "排课", "选课统计", "平均分排名", "账号管理"],
+    },
+  ];
+  cards.forEach((card) => addCard(s, { x: card.x, y: 1.92, w: 3.66, h: 3.55, ...card }));
+
+  addText(
+    s,
+    "完整清单见 submission/第16组_软件功能清单.xlsx；这里列出主要功能。",
+    { x: 0.9, y: 5.72, w: 11.5, h: 0.35 },
+    { size: 10.5, color: C.muted, line: 1.3 },
+  );
+  addFooter(s, 6, TOTAL_PAGES);
+  addNotes(s, "功能按角色分组，提交版清单共 18 项。这里列的是主要功能，完整条目在提交的 Excel 里。");
+}
+
+// 07 核心实体关系
+function slideEr(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "03 数据库设计",
+    title: "核心实体关系",
+    section: "03",
+    subtitle: "课程与教学班是一对多关系，学生通过选课记录选择教学班。",
+  });
+
+  s.addImage({
+    path: path.join(ASSETS, "er-core.png"),
+    x: 0.95,
+    y: 1.82,
+    w: 3.82,
+    h: 5.02,
+    sizing: { type: "contain", w: 3.82, h: 5.02 },
   });
 
   const items = [
-    {
-      no: "01",
-      title: "节次时间",
-      body: "12 条 period 记录通过 /api/meta 返回，课表左侧显示每节开始时间。",
-    },
-    {
-      no: "02",
-      title: "5×12 网格",
-      body: "周一至周五、每天 12 节；课程卡片按 period_start 和 period_end 跨行。",
-    },
-    {
-      no: "03",
-      title: "共用组件",
-      body: "学生端和教师端调用同一个 renderTimetable；教师端多显示课序号。",
-    },
+    { no: "01", title: "课程 1:N 教学班", body: "同一课程可以在不同学期开设多个教学班。" },
+    { no: "02", title: "学生 N:M 教学班", body: "学生和教学班通过 enrollment 关联。" },
+    { no: "03", title: "教学班 1:N 成绩项", body: "每个教学班单独配置成绩项和权重。" },
+    { no: "04", title: "选课 1:N 成绩", body: "一条选课记录对应多个成绩项分数。" },
   ];
   items.forEach((item, i) => {
-    addNumberedItem(s, { x: 8.55, y: 2.02 + i * 1.5, w: 3.9, ...item });
+    const y = 1.98 + i * 1.06;
+    addText(s, item.no, { x: 5.2, y, w: 0.45, h: 0.25 }, { size: 11, color: C.accent, font: FONT.mono, fit: "none" });
+    addText(s, item.title, { x: 5.72, y: y - 0.04, w: 6.4, h: 0.3 }, { size: 15, color: C.ink, bold: true });
+    addText(s, item.body, { x: 5.72, y: y + 0.32, w: 6.4, h: 0.4 }, { size: 10.5, color: C.muted, line: 1.3 });
+  });
+  addText(
+    s,
+    "图中只画核心实体；完整 14 表 ER 见附录。",
+    { x: 5.72, y: 6.3, w: 6.4, h: 0.25 },
+    { size: 9.5, color: C.muted, fit: "none" },
+  );
+
+  addFooter(s, 7, TOTAL_PAGES);
+  addNotes(s, "这一页看核心关系。课程和教学班分开存储，一门课程可以开多个教学班；学生和教学班通过选课表建立多对多关系；成绩项属于教学班，成绩记录某个学生某个成绩项的分数。");
+}
+
+// 09 选课事务处理
+function slideSelectFlow(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "03 数据库设计",
+    title: "选课事务处理",
+    section: "03",
+    subtitle: "选课和退课只能通过 fn_select_class 和 fn_drop_class 写入。",
   });
 
-  addFooter(s, 14, TOTAL_PAGES);
-  addNotes(s, "这一页看学生端课表。左侧的 08:15、09:10 等时间来自 period 表，由 /api/meta 返回；课程卡片按节次跨行显示。");
+  const steps = [
+    ["01", "锁定记录", "教学班行 + 学生行"],
+    ["02", "学生状态", "student / account 有效"],
+    ["03", "教学班状态", "必须为 open"],
+    ["04", "选课窗口", "当前时间在选课区间"],
+    ["05", "重复选班", "没有 selected 记录"],
+    ["06", "同学期同课程", "没有其他 selected 班"],
+    ["07", "剩余容量", "已选人数 < capacity"],
+    ["08", "时间冲突", "与已选课程不重叠"],
+    ["09", "重修资格", "已合格拒绝；不及格标记 retake"],
+  ];
+  const xs = [0.9, 4.83, 8.76];
+  const ys = [1.92, 3.05, 4.18];
+  steps.forEach((step, i) => {
+    const x = xs[i % 3];
+    const y = ys[Math.floor(i / 3)];
+    s.addShape("roundRect", {
+      x,
+      y,
+      w: 3.66,
+      h: 0.96,
+      rectRadius: 0.06,
+      fill: { color: C.surface },
+      line: { color: C.line, width: 0.75 },
+    });
+    addText(s, step[0], { x: x + 0.16, y: y + 0.14, w: 0.42, h: 0.24 }, { size: 10.5, color: C.accent, font: FONT.mono, fit: "none" });
+    addText(s, step[1], { x: x + 0.62, y: y + 0.1, w: 2.9, h: 0.28 }, { size: 12.5, color: C.ink, bold: true });
+    addText(s, step[2], { x: x + 0.62, y: y + 0.45, w: 2.9, h: 0.36 }, { size: 9.5, color: C.muted, line: 1.2 });
+  });
+
+  s.addShape("roundRect", {
+    x: 0.9,
+    y: 5.35,
+    w: 11.52,
+    h: 0.52,
+    rectRadius: 0.05,
+    fill: { color: C.accentSoft },
+    line: { color: C.accentSoft, width: 0 },
+  });
+  addText(
+    s,
+    "9 项检查全部通过 → 写入选课记录",
+    { x: 0.9, y: 5.43, w: 11.52, h: 0.36 },
+    { size: 13, color: C.accentStrong, bold: true, align: "center" },
+  );
+  addText(
+    s,
+    "第 1 步使用 SELECT ... FOR UPDATE；触发器再检查容量和冲突。",
+    { x: 0.9, y: 6.08, w: 11.52, h: 0.28 },
+    { size: 10.5, color: C.muted, align: "center" },
+  );
+  addFooter(s, 9, TOTAL_PAGES);
+  addNotes(s, "这一页是选课函数。前 9 步按顺序检查，任何一步不通过就返回对应错误码；全部通过后写入选课记录。第 1 步锁住教学班和学生记录，处理并发选课。");
+}
+
+// 10 课程冲突检查
+function slideConflict(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "03 数据库设计",
+    title: "排课与选课冲突检查",
+    section: "03",
+    subtitle: "排课和选课时检查教室、教师、学生和自身排课冲突。",
+  });
+
+  const cards = [
+    {
+      x: 0.9,
+      accent: C.sky,
+      title: "教室冲突",
+      lines: ["同一教室、星期、节次和周次重叠时拒绝。", "由 EXCLUDE 约束检查"],
+    },
+    {
+      x: 3.83,
+      accent: C.olive,
+      title: "教师冲突",
+      lines: ["同一教师不能有两个重叠教学班。", "由两个触发器检查"],
+    },
+    {
+      x: 6.76,
+      accent: C.accent,
+      title: "学生冲突",
+      lines: ["已选课程之间不能有时间重叠。", "选课和修改排课时都检查"],
+    },
+    {
+      x: 9.69,
+      accent: C.fig,
+      title: "自身排课冲突",
+      lines: ["同一教学班两条排课不能重叠。", "由 trg_schedule_self_conflict 检查"],
+    },
+  ];
+  cards.forEach((card) => addCard(s, { x: card.x, y: 1.92, w: 2.73, h: 2.75, fontSize: 10.2, ...card }));
+
+  const states = ["draft", "open", "closed", "cancelled"];
+  states.forEach((state, i) => {
+    const x = 0.9 + i * 2.95;
+    s.addShape("roundRect", {
+      x,
+      y: 5.05,
+      w: 2.45,
+      h: 0.52,
+      rectRadius: 0.05,
+      fill: { color: C.surface2 },
+      line: { color: C.line, width: 0.75 },
+    });
+    addText(s, state, { x, y: 5.13, w: 2.45, h: 0.28 }, { size: 10.5, color: C.ink, font: FONT.mono, align: "center", fit: "none" });
+    if (i < states.length - 1) {
+      addText(s, "→", { x: x + 2.45, y: 5.15, w: 0.5, h: 0.25 }, { size: 12, color: C.muted, align: "center", fit: "none" });
+    }
+  });
+  addText(
+    s,
+    "有选课记录时，教学班不能改为 closed 或 cancelled，容量也不能降到已选人数以下。",
+    { x: 0.9, y: 5.78, w: 11.5, h: 0.3 },
+    { size: 10.5, color: C.muted },
+  );
+  addFooter(s, 10, TOTAL_PAGES);
+  addNotes(s, "这一页是冲突检查。教室冲突由 EXCLUDE 约束处理，教师冲突和学生冲突由触发器处理。除了选课，修改排课时也会重新检查学生冲突。");
+}
+
+// 11 成绩计算规则
+function slideGrades(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "03 数据库设计",
+    title: "成绩计算规则",
+    section: "03",
+    subtitle: "总评由各成绩项按权重加权求和。",
+  });
+
+  s.addShape("roundRect", {
+    x: 0.9,
+    y: 1.92,
+    w: 6.3,
+    h: 0.78,
+    rectRadius: 0.06,
+    fill: { color: C.accentSoft },
+    line: { color: C.accentSoft, width: 0 },
+  });
+  addText(
+    s,
+    "总评 = SUM(score × weight) / 100",
+    { x: 0.9, y: 2.08, w: 6.3, h: 0.46 },
+    { size: 17, color: C.accentStrong, font: FONT.mono, align: "center" },
+  );
+
+  addTable(s, {
+    x: 0.9,
+    y: 2.95,
+    w: 6.3,
+    colW: [1.7, 1.2, 1.2, 1.7],
+    rowH: 0.4,
+    rows: [
+      ["成绩项", "权重", "分数", "加权分"],
+      ["平时", "20%", "85", "17.00"],
+      ["实验", "30%", "88", "26.40"],
+      ["期末", "50%", "90", "45.00"],
+      [{ text: "总评", options: { bold: true, color: C.accentStrong } }, { text: "100%", options: { bold: true } }, { text: "", options: {} }, { text: "88.40", options: { bold: true, color: C.accentStrong } }],
+    ],
+  });
+
+  const rules = [
+    ["01", "权重合计", "成绩项权重合计必须为 100，事务提交时校验。"],
+    ["02", "未录入", "任一成绩项未录入，总评为 NULL。"],
+    ["03", "重修", "重修取最高合格总评，不及格记录保留。"],
+    ["04", "平均分", "只统计最高合格成绩，使用算术平均。"],
+  ];
+  rules.forEach((rule, i) => {
+    const y = 1.95 + i * 1.05;
+    addText(s, rule[0], { x: 7.55, y, w: 0.42, h: 0.24 }, { size: 10.5, color: C.accent, font: FONT.mono, fit: "none" });
+    addText(s, rule[1], { x: 8.02, y: y - 0.04, w: 1.5, h: 0.28 }, { size: 12.5, color: C.ink, bold: true });
+    addText(s, rule[2], { x: 8.02, y: y + 0.3, w: 4.2, h: 0.55 }, { size: 9.8, color: C.muted, line: 1.3 });
+  });
+
+  addFooter(s, 11, TOTAL_PAGES);
+  addNotes(s, "这一页是成绩计算。总评按权重加权求和，示例的总评是 88.40。权重合计低于或高于 100 时，事务提交会失败；有成绩项未录入时，总评保持为空。");
+}
+
+// 12 数据库对象
+function slideObjects(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "03 数据库设计",
+    title: "数据库对象",
+    section: "03",
+    subtitle: "表、视图、函数、触发器和索引用于数据校验与查询。",
+  });
+
+  const objects = [
+    ["14", "业务表"],
+    ["9", "视图"],
+    ["2", "业务函数"],
+    ["11", "触发器"],
+    ["1", "EXCLUDE 约束"],
+    ["15", "命名索引"],
+  ];
+  objects.forEach((obj, i) => {
+    const x = [0.9, 4.83, 8.76][i % 3];
+    const y = i < 3 ? 1.92 : 3.38;
+    s.addShape("roundRect", {
+      x,
+      y,
+      w: 3.66,
+      h: 1.25,
+      rectRadius: 0.08,
+      fill: { color: C.surface },
+      line: { color: C.line, width: 0.75 },
+    });
+    addText(s, obj[0], { x: x + 0.2, y: y + 0.16, w: 1.2, h: 0.6 }, { size: 30, color: C.accent, font: FONT.serif, bold: true, fit: "none" });
+    addText(s, obj[1], { x: x + 1.5, y: y + 0.36, w: 2.0, h: 0.5 }, { size: 13, color: C.ink, bold: true, valign: "middle" });
+  });
+
+  addText(
+    s,
+    "业务函数：fn_select_class、fn_drop_class。代表性视图：v_enrollment_total、v_student_avg_score、v_class_score_rank、v_student_timetable、v_teacher_timetable。",
+    { x: 0.9, y: 5.0, w: 11.5, h: 0.75 },
+    { size: 10.2, color: C.muted, line: 1.35 },
+  );
+  addText(
+    s,
+    "11 个触发器负责容量、冲突、重修、成绩项归属和权重校验；EXCLUDE 约束负责教室排课冲突。",
+    { x: 0.9, y: 5.9, w: 11.5, h: 0.4 },
+    { size: 10.2, color: C.muted, line: 1.3 },
+  );
+  addFooter(s, 12, TOTAL_PAGES);
+  addNotes(s, "这一页是数据库对象清单。2 个业务函数负责选课和退课；11 个触发器负责容量、冲突、重修和成绩项权重；视图用于总评、平均分、排名和课表查询。");
+}
+
+// 13 SQL 查询与索引
+function slideSql(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "03 数据库设计",
+    title: "SQL 查询与索引",
+    section: "03",
+    subtitle: "答辩演示使用 9 条查询，覆盖课表、选课人数和平均分排名。",
+  });
+
+  const queries = [
+    {
+      x: 0.9,
+      title: "Q01 学生本学期教学班",
+      code: "SELECT course_code, course_name,\n       weekday, period_start, period_end\nFROM v_student_timetable\nWHERE student_id = :id;",
+      note: "关联 enrollment、teaching_class、course、teacher、semester。",
+    },
+    {
+      x: 4.83,
+      title: "Q03 课程选课人数",
+      code: "SELECT course_code, selected_count\nFROM v_course_enrollment\nORDER BY selected_count DESC;",
+      note: "按教学班统计使用 v_class_enrollment。",
+    },
+    {
+      x: 8.76,
+      title: "Q04 平均分前 10",
+      code: "SELECT s.student_no, a.avg_score\nFROM v_student_avg_score a\nJOIN student s ON s.id = a.student_id\nWHERE a.scope = 'all'\nORDER BY a.avg_score DESC\nLIMIT 10;",
+      note: "只统计最高合格成绩；scope = 'all' 取全部学期平均分。",
+    },
+  ];
+  queries.forEach((q) => {
+    s.addShape("roundRect", {
+      x: q.x,
+      y: 1.92,
+      w: 3.66,
+      h: 3.3,
+      rectRadius: 0.08,
+      fill: { color: C.surface },
+      line: { color: C.line, width: 0.75 },
+    });
+    addText(s, q.title, { x: q.x + 0.18, y: 2.02, w: 3.3, h: 0.3 }, { size: 12.5, color: C.ink, bold: true });
+    addText(s, q.code, { x: q.x + 0.18, y: 2.42, w: 3.3, h: 1.55 }, { size: 8.6, color: C.ink, font: FONT.mono, line: 1.25, fit: "none" });
+    addText(s, q.note, { x: q.x + 0.18, y: 4.12, w: 3.3, h: 0.55 }, { size: 9.3, color: C.muted, line: 1.22 });
+  });
+
+  addText(
+    s,
+    "索引：idx_enrollment_student_status 支持按学生和状态过滤；idx_enrollment_class_status 支持按教学班和状态过滤。完整 9 条 SQL 见附录。",
+    { x: 0.9, y: 5.6, w: 11.5, h: 0.35 },
+    { size: 10.2, color: C.muted, line: 1.3 },
+  );
+  addFooter(s, 13, TOTAL_PAGES);
+  addNotes(s, "这一页选三条查询说明。Q01 查学生本学期教学班，Q03 统计课程人数，Q04 查平均分前 10。索引主要用在选课表的学生加状态、教学班加状态两个过滤条件上。");
+}
+
+// 15 异常处理
+function slideExceptions(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "04 系统实现",
+    title: "异常处理",
+    section: "04",
+    subtitle: "业务规则不满足时，接口返回错误码和中文提示。",
+  });
+
+  addTable(s, {
+    x: 0.9,
+    y: 1.9,
+    w: 11.5,
+    colW: [3.4, 3.4, 4.7],
+    rowH: 0.42,
+    rows: [
+      ["场景", "错误码", "提示"],
+      ["教学班满员", "CLASS_FULL", "教学班人数已满"],
+      ["时间冲突", "TIME_CONFLICT", "与已选课程时间冲突"],
+      ["重复选班", "DUPLICATE_CLASS", "已经选过该教学班"],
+      ["选课窗口关闭", "SELECT_WINDOW_CLOSED", "不在选课时间内"],
+      ["已合格仍重修", "ALREADY_PASSED", "该课程已合格，不能重修"],
+      ["权重和不为 100", "WEIGHT_SUM_INVALID", "成绩项权重合计必须为 100"],
+      ["分数越界", "SCORE_OUT_OF_RANGE", "分数必须在 0 到 100 之间"],
+    ],
+  });
+  addText(
+    s,
+    "错误码与 docs/api.md 第 6 节一致；前端按错误码显示中文提示。演示时触发满员、时间冲突和重复选班。",
+    { x: 0.9, y: 5.75, w: 11.5, h: 0.4 },
+    { size: 10.2, color: C.muted, line: 1.3 },
+  );
+  addFooter(s, 15, TOTAL_PAGES);
+  addNotes(s, "这一页列了七条常见异常。每条异常由数据库检查触发，接口把错误码和中文提示返回给前端。演示时会分别触发满员、时间冲突和重复选班。");
+}
+
+// 16 系统测试
+function slideTests(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "05 演示与测试",
+    title: "系统测试",
+    section: "05",
+    subtitle: "后端 65 项自动化测试全部通过。",
+  });
+
+  addCodeBlock(s, {
+    x: 0.9,
+    y: 1.9,
+    w: 7.1,
+    h: 3.85,
+    code: "python manage.py test tests\n  65 tests, OK\n\nnpm run check\n  0 errors\n\nnpm run build\n  Complete!\n\npython scripts/demo_api.py\n  登录、检索、四类选课异常、课表、成绩、统计\n\n浏览器端到端\n  学生选课/退课/冲突提示、教师四个页签、Admin 统计页",
+    fontSize: 10.5,
+  });
+
+  const stats = [
+    ["65", "后端测试"],
+    ["0", "类型错误"],
+    ["通过", "生产构建"],
+    ["通过", "端到端"],
+  ];
+  stats.forEach((stat, i) => {
+    const y = 1.9 + i * 1.0;
+    s.addShape("roundRect", {
+      x: 8.35,
+      y,
+      w: 4.05,
+      h: 0.78,
+      rectRadius: 0.06,
+      fill: { color: C.surface },
+      line: { color: C.line, width: 0.75 },
+    });
+    addText(s, stat[0], { x: 8.5, y: y + 0.1, w: 1.2, h: 0.5 }, { size: 22, color: C.accent, font: FONT.serif, bold: true, fit: "none" });
+    addText(s, stat[1], { x: 9.8, y: y + 0.2, w: 2.4, h: 0.35 }, { size: 11.5, color: C.ink, valign: "middle" });
+  });
+
+  addFooter(s, 16, TOTAL_PAGES);
+  addNotes(s, "这一页是测试结果。后端 65 项测试覆盖选课、退课、排课、成绩和权限；前端类型检查和构建通过；演示脚本和浏览器端到端也走了一遍完整流程。");
+}
+
+// 17 项目完成情况
+function slideSummary(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "06 总结",
+    title: "项目完成情况",
+    section: "06",
+    subtitle: "系统完成选课、课表、成绩和统计功能，业务规则由数据库保证。",
+  });
+
+  addCard(s, {
+    x: 0.9,
+    y: 1.92,
+    w: 5.6,
+    h: 3.55,
+    accent: C.olive,
+    title: "已完成",
+    lines: [
+      "14 张业务表、9 个视图、2 个业务函数、11 个触发器",
+      "学生端和教师端页面",
+      "Django Admin 基础数据维护",
+      "65 项后端自动化测试",
+      "演示数据与答辩脚本",
+    ],
+  });
+  addCard(s, {
+    x: 6.8,
+    y: 1.92,
+    w: 5.6,
+    h: 3.55,
+    accent: C.muted,
+    title: "未实现",
+    lines: [
+      "补考/缓考、GPA",
+      "候补队列、课程评价、公告、考勤",
+      "先修课程、学期学分上限、跨院系选课限制",
+      "单双周排课、志愿抽签、邮件短信通知",
+      "成绩修改审计、成绩恢复",
+    ],
+  });
+
+  addText(
+    s,
+    "项目范围按作业要求控制；未实现的功能不在数据库表结构和接口中出现。",
+    { x: 0.9, y: 5.72, w: 11.5, h: 0.3 },
+    { size: 10.2, color: C.muted },
+  );
+  addFooter(s, 17, TOTAL_PAGES);
+  addNotes(s, "最后是项目完成情况。系统完成了选课、课表、成绩和统计；补考、GPA、候补、课程评价这些没有做，范围控制在作业要求内。");
+}
+
+// 18 小组分工
+function slideTeam(pptx) {
+  const s = newSlide(pptx);
+  addHeader(s, {
+    kicker: "06 总结",
+    title: "小组分工",
+    section: "06",
+  });
+
+  addTable(s, {
+    x: 1.4,
+    y: 2.0,
+    w: 10.5,
+    colW: [2.2, 6.1, 2.2],
+    rowH: 0.55,
+    rows: [
+      ["成员", "工作内容", "占比"],
+      ["[待定]", "需求分析、数据库设计、后端接口", "[待定]"],
+      ["[待定]", "前端页面、联调、文档", "[待定]"],
+      ["[待定]", "测试、演示数据、答辩材料", "[待定]"],
+    ],
+  });
+  addText(
+    s,
+    "谢谢各位老师。",
+    { x: 0.9, y: 5.7, w: 11.5, h: 0.4 },
+    { size: 14, color: C.inkSoft, align: "center" },
+  );
+  addFooter(s, 18, TOTAL_PAGES);
+  addNotes(s, "这一页是小组分工。每位成员的工作和占比写在这里，最后感谢各位老师。");
+}
+
+// 附录 A1：完整 ER 图
+function slideAppendixEr(pptx) {
+  const s = newSlide(pptx);
+  addText(s, "附录：完整 ER 图", { x: 0.9, y: 0.62, w: 8, h: 0.6 }, { size: 26, color: C.ink, font: FONT.serif, bold: true });
+  addRule(s, 0.9, 1.35, 11.52, C.line, 0.75);
+
+  s.addImage({
+    path: path.join(ROOT, "docs/er-diagram.png"),
+    x: 2.95,
+    y: 1.55,
+    w: 7.3,
+    h: 5.9,
+    sizing: { type: "contain", w: 7.3, h: 5.9 },
+  });
+
+  const legend = [
+    ["组织与人员", "5 张表", C.sky],
+    ["教学基础", "6 张表", C.olive],
+    ["选课与成绩", "3 张表", C.accent],
+  ];
+  legend.forEach((item, i) => {
+    const y = 1.7 + i * 1.2;
+    s.addShape("ellipse", { x: 0.95, y: y + 0.08, w: 0.12, h: 0.12, fill: { color: item[2] }, line: { color: item[2], width: 0 } });
+    addText(s, item[0], { x: 1.15, y, w: 1.55, h: 0.25 }, { size: 10.5, color: C.ink, bold: true });
+    addText(s, item[1], { x: 1.15, y: y + 0.25, w: 1.55, h: 0.22 }, { size: 9.5, color: C.muted, fit: "none" });
+  });
+  addText(
+    s,
+    "period 为独立字典，class_schedule 只存节次号，不画外键。",
+    { x: 0.9, y: 5.55, w: 2.0, h: 0.8 },
+    { size: 9.2, color: C.muted, line: 1.3 },
+  );
+  addFooter(s, "A1", "附录");
+  addNotes(s, "附录是完整 14 表 ER 图。课程、教学班、选课、成绩项和成绩是核心；period 只存节次时间，class_schedule 用节次号，不建外键。");
+}
+
+// 附录 A2：SQL 清单
+function slideAppendixSql(pptx) {
+  const s = newSlide(pptx);
+  addText(s, "附录：答辩 SQL 清单", { x: 0.9, y: 0.62, w: 8, h: 0.6 }, { size: 26, color: C.ink, font: FONT.serif, bold: true });
+  addRule(s, 0.9, 1.35, 11.52, C.line, 0.75);
+
+  addTable(s, {
+    x: 0.9,
+    y: 1.65,
+    w: 11.52,
+    colW: [0.9, 4.8, 5.82],
+    rowH: 0.4,
+    rows: [
+      ["编号", "查询目的", "涉及表 / 视图"],
+      ["Q01", "某学生本学期所选教学班", "enrollment、teaching_class、course、teacher、semester"],
+      ["Q02", "某教师本学期承担的教学班", "teaching_class、course、semester"],
+      ["Q03", "每门课程或教学班的选课人数", "v_class_enrollment、v_course_enrollment"],
+      ["Q04", "平均成绩排名前 10 的学生", "v_student_avg_score、student"],
+      ["Q05", "某学生本学期课表", "v_student_timetable"],
+      ["Q06", "某教学班成绩名单与总评", "v_enrollment_total、v_class_score_rank"],
+      ["Q07", "某学生全部修读历史", "enrollment、v_enrollment_total、course、semester"],
+      ["Q08", "教师课表", "v_teacher_timetable"],
+      ["Q09", "课程或教学班余量", "v_class_enrollment、v_course_enrollment"],
+    ],
+  });
+  addText(
+    s,
+    "完整 SQL 与 EXPLAIN 示例见 backend/db/demo_queries.sql。",
+    { x: 0.9, y: 6.2, w: 11.5, h: 0.3 },
+    { size: 10, color: C.muted },
+  );
+  addFooter(s, "A2", "附录");
+  addNotes(s, "附录列出答辩用的 9 条查询，覆盖学生课表、教师课程、选课人数、平均分排名、修读历史和余量。完整 SQL 和 EXPLAIN 在 backend/db/demo_queries.sql。");
 }
 
 async function main() {
@@ -528,12 +1182,7 @@ async function main() {
   const pptx = createDeck();
   slideCover(pptx);
 
-  if (batch1) {
-    slideToc(pptx);
-    slideBackground(pptx);
-    slideRoles(pptx);
-    slideArchitecture(pptx);
-  } else if (sample) {
+  if (sample) {
     slideTables(pptx);
     slideScreenshot(pptx);
   } else {
@@ -541,6 +1190,23 @@ async function main() {
     slideBackground(pptx);
     slideRoles(pptx);
     slideArchitecture(pptx);
+    if (!batch1) {
+      slideFunctions(pptx);
+      slideEr(pptx);
+      slideTables(pptx);
+      slideSelectFlow(pptx);
+      slideConflict(pptx);
+      slideGrades(pptx);
+      slideObjects(pptx);
+      slideSql(pptx);
+      slideScreenshot(pptx);
+      slideExceptions(pptx);
+      slideTests(pptx);
+      slideSummary(pptx);
+      slideTeam(pptx);
+      slideAppendixEr(pptx);
+      slideAppendixSql(pptx);
+    }
   }
 
   const outName = batch1

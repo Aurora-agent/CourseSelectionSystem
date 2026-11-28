@@ -112,7 +112,7 @@ export function addSectionLabel(slide, label, x, y, color = C.accent) {
   );
 }
 
-export function addCard(slide, { x, y, w, h, accent, title, lines = [], footer }) {
+export function addCard(slide, { x, y, w, h, accent, title, lines = [], footer, fontSize = 11.5 }) {
   slide.addShape("roundRect", {
     x,
     y,
@@ -146,7 +146,7 @@ export function addCard(slide, { x, y, w, h, accent, title, lines = [], footer }
           text: line.text,
           options: {
             fontFace: line.mono ? FONT.mono : FONT.body,
-            fontSize: line.size || 11.5,
+            fontSize: line.size || fontSize,
             color: line.color || C.inkSoft,
             bold: line.bold || false,
             breakLine: true,
@@ -158,7 +158,7 @@ export function addCard(slide, { x, y, w, h, accent, title, lines = [], footer }
       slide,
       rich,
       { x: x + 0.2, y: y + 0.58, w: w - 0.38, h: h - 0.75 },
-      { size: 11.5, color: C.inkSoft, line: 1.32 },
+      { size: fontSize, color: C.inkSoft, line: 1.32 },
     );
   }
   if (footer) {
