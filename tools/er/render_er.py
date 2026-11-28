@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import argparse
 import functools
 import http.server
 import re
@@ -21,8 +22,6 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 TOOL_DIR = Path(__file__).resolve().parent
 DOC = ROOT / "docs" / "er-diagram.md"
-SVG_OUT = ROOT / "docs" / "er-diagram.svg"
-PNG_OUT = ROOT / "docs" / "er-diagram.png"
 PORT = 8765
 
 HTML_TEMPLATE = """<!doctype html>
@@ -45,7 +44,7 @@ HTML_TEMPLATE = """<!doctype html>
     theme: 'base',
     themeVariables: {
       fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
-      fontSize: '15px',
+      fontSize: '__FONT_SIZE__',
       primaryColor: '#FFFDF8',
       primaryTextColor: '#141413',
       primaryBorderColor: '#A9583E',
@@ -59,7 +58,7 @@ HTML_TEMPLATE = """<!doctype html>
       clusterBorder: '#E3DACC',
       edgeLabelBackground: '#FAF9F5'
     },
-    er: { layoutDirection: 'TB' }
+    er: { layoutDirection: '__DIRECTION__' }
   });
   mermaid.run({ querySelector: '.mermaid' }).then(() => { window.__done = true; });
 </script>
@@ -88,8 +87,24 @@ def extract_mermaid(markdown: str) -> str:
 
 
 def main() -> None:
-    source = extract_mermaid(DOC.read_text(encoding="utf-8"))
-    html = HTML_TEMPLATE.replace("__MERMAID_SOURCE__", source)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default=str(DOC), help="包含 mermaid 代码块的 markdown")
+    parser.add_argument("--out-prefix", default=str(ROOT / "docs" / "er-diagram"), help="输出路径前缀")
+    parser.add_argument("--font-size", default="15px")
+    parser.add_argument("--direction", default="TB", choices=["TB", "BT", "LR", "RL"])
+    args = parser.parse_args()
+
+    input_path = Path(args.input)
+    out_prefix = Path(args.out_prefix)
+    svg_out = out_prefix.with_suffix(".svg")
+    png_out = out_prefix.with_suffix(".png")
+
+    source = extract_mermaid(input_path.read_text(encoding="utf-8"))
+    html = (
+        HTML_TEMPLATE.replace("__MERMAID_SOURCE__", source)
+        .replace("__FONT_SIZE__", args.font_size)
+        .replace("__DIRECTION__", args.direction)
+    )
     (TOOL_DIR / "render.html").write_text(html, encoding="utf-8")
 
     handler = functools.partial(Handler, directory=str(TOOL_DIR))
@@ -123,10 +138,10 @@ def main() -> None:
                 {"width": int(size["width"]) + 80, "height": int(size["height"]) + 80}
             )
             svg_html = svg.evaluate("el => el.outerHTML")
-            SVG_OUT.write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + svg_html, encoding="utf-8")
-            svg.screenshot(path=str(PNG_OUT))
-            print(f"SVG: {SVG_OUT}")
-            print(f"PNG: {PNG_OUT}")
+            svg_out.write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + svg_html, encoding="utf-8")
+            svg.screenshot(path=str(png_out))
+            print(f"SVG: {svg_out}")
+            print(f"PNG: {png_out}")
             browser.close()
     finally:
         httpd.shutdown()

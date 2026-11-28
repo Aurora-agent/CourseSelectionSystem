@@ -57,9 +57,9 @@ export function addHeader(slide, { kicker, title, section, subtitle }) {
   if (kicker) {
     addText(
       slide,
-      kicker.toUpperCase(),
+      kicker,
       { x: PAGE.marginX, y: PAGE.marginTop, w: 7.2, h: 0.24 },
-      { size: 11, color: C.accent, font: FONT.mono, charSpacing: 1.2, fit: "none" },
+      { size: 10.5, color: C.accent, font: FONT.body, charSpacing: 0.8, fit: "none" },
     );
   }
   addText(
