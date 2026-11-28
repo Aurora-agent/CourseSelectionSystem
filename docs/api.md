@@ -92,7 +92,7 @@ HTTP 状态：
     }
   ],
   "periods": [
-    { "period_no": 1, "start_time": "08:00", "end_time": "08:45" }
+    { "period_no": 1, "start_time": "08:15", "end_time": "09:00" }
   ]
 }
 ```

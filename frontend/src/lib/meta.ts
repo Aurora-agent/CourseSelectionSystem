@@ -1,7 +1,7 @@
 import { apiGet } from "./api";
 import type { Meta, MetaPeriod, MetaSemester } from "./types";
 
-const META_CACHE_KEY = "css.meta";
+const META_CACHE_KEY = "css.meta.v2";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
 let memoryCache: Meta | null = null;

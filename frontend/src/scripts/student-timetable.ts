@@ -4,13 +4,14 @@ import { $, showToast } from "../lib/dom";
 import { loadMeta, semesterText } from "../lib/meta";
 import { onPageInit } from "../lib/page-lifecycle";
 import { renderTimetable } from "../lib/timetable";
-import type { MetaSemester, TimetableResponse } from "../lib/types";
+import type { MetaPeriod, MetaSemester, TimetableResponse } from "../lib/types";
 
 let container: HTMLElement | null = null;
 let semesterSelect: HTMLSelectElement | null = null;
 let metaLabel: HTMLElement | null = null;
 
 let semesters: MetaSemester[] = [];
+let periods: MetaPeriod[] = [];
 let requestedSemesterId = "";
 let requestSeq = 0;
 
@@ -54,6 +55,7 @@ async function load(): Promise<void> {
     );
     if (seq !== requestSeq) return;
     renderTimetable(container, data.slots, {
+      periods,
       showTeacher: true,
       emptyText: "当前学期还没有课程。可以切换学期，或先去选课。",
     });
@@ -86,6 +88,7 @@ async function init(): Promise<void> {
   readState();
   const meta = await loadMeta();
   semesters = meta.semesters;
+  periods = meta.periods;
 
   if (semesterSelect) {
     semesterSelect.innerHTML = semesters
