@@ -1,0 +1,640 @@
+{
+  "counts": {
+    "department": 2,
+    "major": 4,
+    "student": 8,
+    "teacher": 5,
+    "account": 14,
+    "course": 14,
+    "semester": 2,
+    "classroom": 8,
+    "period": 12,
+    "teaching_class": 30,
+    "class_schedule": 30,
+    "enrollment": 26,
+    "grade_item": 61,
+    "grade": 11
+  },
+  "students": [
+    {
+      "student_no": "2024001",
+      "name": "张三",
+      "gender": "M",
+      "enrollment_year": 2024,
+      "admin_class": "2024级软工1班",
+      "is_active": true
+    },
+    {
+      "student_no": "2024002",
+      "name": "李四",
+      "gender": "F",
+      "enrollment_year": 2024,
+      "admin_class": "2024级软工1班",
+      "is_active": true
+    },
+    {
+      "student_no": "2024003",
+      "name": "王五",
+      "gender": "M",
+      "enrollment_year": 2024,
+      "admin_class": "2024级计科1班",
+      "is_active": true
+    },
+    {
+      "student_no": "2024004",
+      "name": "赵六",
+      "gender": "F",
+      "enrollment_year": 2024,
+      "admin_class": "2024级软工2班",
+      "is_active": true
+    },
+    {
+      "student_no": "2024005",
+      "name": "钱七",
+      "gender": "M",
+      "enrollment_year": 2024,
+      "admin_class": "2024级计科1班",
+      "is_active": true
+    },
+    {
+      "student_no": "2024006",
+      "name": "孙八",
+      "gender": "F",
+      "enrollment_year": 2023,
+      "admin_class": "2023级人工智能1班",
+      "is_active": true
+    }
+  ],
+  "courses": [
+    {
+      "code": "301038010",
+      "name": "数据库原理",
+      "credits": 3.0,
+      "description": "关系模型、SQL、事务、索引与数据库设计。"
+    },
+    {
+      "code": "301038020",
+      "name": "数据结构",
+      "credits": 3.5,
+      "description": "线性表、树、图与常用算法。"
+    },
+    {
+      "code": "301038030",
+      "name": "操作系统",
+      "credits": 3.0,
+      "description": "进程、内存、文件系统与并发。"
+    },
+    {
+      "code": "301038040",
+      "name": "计算机网络",
+      "credits": 3.0,
+      "description": "TCP/IP、路由、传输与应用层。"
+    },
+    {
+      "code": "301038050",
+      "name": "软件工程",
+      "credits": 2.5,
+      "description": "需求、设计、测试与项目管理。"
+    },
+    {
+      "code": "301038060",
+      "name": "计算机组成原理",
+      "credits": 3.5,
+      "description": "数据表示、CPU、存储与指令系统。"
+    }
+  ],
+  "teaching_classes": [
+    {
+      "class_code": "2026F-301038010-01",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "teacher_name": "李明",
+      "capacity": 45,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038010-02",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "teacher_name": "王芳",
+      "capacity": 50,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038010-03",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "teacher_name": "王芳",
+      "capacity": 50,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038020-01",
+      "course_code": "301038020",
+      "course_name": "数据结构",
+      "teacher_name": "王芳",
+      "capacity": 2,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038020-02",
+      "course_code": "301038020",
+      "course_name": "数据结构",
+      "teacher_name": "刘敏",
+      "capacity": 50,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038030-01",
+      "course_code": "301038030",
+      "course_name": "操作系统",
+      "teacher_name": "李明",
+      "capacity": 50,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038030-02",
+      "course_code": "301038030",
+      "course_name": "操作系统",
+      "teacher_name": "刘敏",
+      "capacity": 50,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038040-01",
+      "course_code": "301038040",
+      "course_name": "计算机网络",
+      "teacher_name": "王芳",
+      "capacity": 60,
+      "status": "open"
+    }
+  ],
+  "enrollments": [
+    {
+      "student_no": "2024001",
+      "student_name": "张三",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "class_code": "2025S-301038010-01",
+      "status": "selected",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024002",
+      "student_name": "李四",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "class_code": "2025S-301038010-01",
+      "status": "selected",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024001",
+      "student_name": "张三",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "class_code": "2026F-301038010-01",
+      "status": "dropped",
+      "type": "retake",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024001",
+      "student_name": "张三",
+      "course_code": "301038040",
+      "course_name": "计算机网络",
+      "class_code": "2026F-301038040-01",
+      "status": "dropped",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024001",
+      "student_name": "张三",
+      "course_code": "301038050",
+      "course_name": "软件工程",
+      "class_code": "2026F-301038050-01",
+      "status": "selected",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024002",
+      "student_name": "李四",
+      "course_code": "301038020",
+      "course_name": "数据结构",
+      "class_code": "2026F-301038020-01",
+      "status": "selected",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024002",
+      "student_name": "李四",
+      "course_code": "301038030",
+      "course_name": "操作系统",
+      "class_code": "2026F-301038030-01",
+      "status": "selected",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024003",
+      "student_name": "王五",
+      "course_code": "301038020",
+      "course_name": "数据结构",
+      "class_code": "2026F-301038020-01",
+      "status": "selected",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024003",
+      "student_name": "王五",
+      "course_code": "301038080",
+      "course_name": "人工智能导论",
+      "class_code": "2026F-301038080-01",
+      "status": "selected",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    },
+    {
+      "student_no": "2024004",
+      "student_name": "赵六",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "class_code": "2026F-301038010-01",
+      "status": "selected",
+      "type": "normal",
+      "selected_at": "2026-11-21T15:52:05.604414+08:00"
+    }
+  ],
+  "grade_items": [
+    {
+      "class_code": "2026F-301038010-01",
+      "name": "平时",
+      "weight": 20.0,
+      "sort_order": 1
+    },
+    {
+      "class_code": "2026F-301038010-01",
+      "name": "实验",
+      "weight": 30.0,
+      "sort_order": 2
+    },
+    {
+      "class_code": "2026F-301038010-01",
+      "name": "期末",
+      "weight": 50.0,
+      "sort_order": 3
+    }
+  ],
+  "grades": [
+    {
+      "student_no": "2024001",
+      "student_name": "张三",
+      "item_name": "期末",
+      "weight": 50.0,
+      "score": 78.0
+    },
+    {
+      "student_no": "2024004",
+      "student_name": "赵六",
+      "item_name": "平时",
+      "weight": 20.0,
+      "score": 85.0
+    },
+    {
+      "student_no": "2024004",
+      "student_name": "赵六",
+      "item_name": "实验",
+      "weight": 30.0,
+      "score": 88.0
+    },
+    {
+      "student_no": "2024004",
+      "student_name": "赵六",
+      "item_name": "期末",
+      "weight": 50.0,
+      "score": 90.0
+    },
+    {
+      "student_no": "2024005",
+      "student_name": "钱七",
+      "item_name": "平时",
+      "weight": 20.0,
+      "score": 75.0
+    },
+    {
+      "student_no": "2024005",
+      "student_name": "钱七",
+      "item_name": "实验",
+      "weight": 30.0,
+      "score": 70.0
+    },
+    {
+      "student_no": "2024005",
+      "student_name": "钱七",
+      "item_name": "期末",
+      "weight": 50.0,
+      "score": 68.0
+    }
+  ],
+  "q01": [
+    {
+      "student_no": "2024001",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "class_code": "2026F-301038010-01",
+      "teacher_name": "李明",
+      "weekday": 1,
+      "period_start": 1,
+      "period_end": 2,
+      "week_start": 1,
+      "week_end": 16,
+      "classroom": "教五-302"
+    },
+    {
+      "student_no": "2024001",
+      "course_code": "301038020",
+      "course_name": "数据结构",
+      "class_code": "2026F-301038020-02",
+      "teacher_name": "刘敏",
+      "weekday": 2,
+      "period_start": 1,
+      "period_end": 2,
+      "week_start": 1,
+      "week_end": 16,
+      "classroom": "教五-402"
+    },
+    {
+      "student_no": "2024001",
+      "course_code": "301038060",
+      "course_name": "计算机组成原理",
+      "class_code": "2026F-301038060-02",
+      "teacher_name": "李明",
+      "weekday": 4,
+      "period_start": 7,
+      "period_end": 8,
+      "week_start": 1,
+      "week_end": 16,
+      "classroom": "教三-105"
+    },
+    {
+      "student_no": "2024001",
+      "course_code": "301038030",
+      "course_name": "操作系统",
+      "class_code": "2026F-301038030-02",
+      "teacher_name": "刘敏",
+      "weekday": 4,
+      "period_start": 9,
+      "period_end": 10,
+      "week_start": 1,
+      "week_end": 16,
+      "classroom": "教五-302"
+    },
+    {
+      "student_no": "2024001",
+      "course_code": "301038050",
+      "course_name": "软件工程",
+      "class_code": "2026F-301038050-01",
+      "teacher_name": "李明",
+      "weekday": 5,
+      "period_start": 3,
+      "period_end": 4,
+      "week_start": 1,
+      "week_end": 16,
+      "classroom": "教五-401"
+    }
+  ],
+  "q02": [
+    {
+      "teacher_no": "T001",
+      "teacher_name": "李明",
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "class_code": "2026F-301038010-01",
+      "capacity": 45,
+      "selected_count": 3
+    },
+    {
+      "teacher_no": "T001",
+      "teacher_name": "李明",
+      "course_code": "301038030",
+      "course_name": "操作系统",
+      "class_code": "2026F-301038030-01",
+      "capacity": 50,
+      "selected_count": 2
+    },
+    {
+      "teacher_no": "T001",
+      "teacher_name": "李明",
+      "course_code": "301038050",
+      "course_name": "软件工程",
+      "class_code": "2026F-301038050-01",
+      "capacity": 50,
+      "selected_count": 2
+    },
+    {
+      "teacher_no": "T001",
+      "teacher_name": "李明",
+      "course_code": "301038060",
+      "course_name": "计算机组成原理",
+      "class_code": "2026F-301038060-02",
+      "capacity": 50,
+      "selected_count": 1
+    },
+    {
+      "teacher_no": "T001",
+      "teacher_name": "李明",
+      "course_code": "301038090",
+      "course_name": "Web 应用开发",
+      "class_code": "2026F-301038090-02",
+      "capacity": 40,
+      "selected_count": 0
+    }
+  ],
+  "q03": [
+    {
+      "course_code": "301038010",
+      "course_name": "数据库原理",
+      "class_count": 3,
+      "selected_count": 3
+    },
+    {
+      "course_code": "301038020",
+      "course_name": "数据结构",
+      "class_count": 2,
+      "selected_count": 3
+    },
+    {
+      "course_code": "301038030",
+      "course_name": "操作系统",
+      "class_count": 2,
+      "selected_count": 3
+    },
+    {
+      "course_code": "301038050",
+      "course_name": "软件工程",
+      "class_count": 1,
+      "selected_count": 2
+    },
+    {
+      "course_code": "301038060",
+      "course_name": "计算机组成原理",
+      "class_count": 2,
+      "selected_count": 2
+    },
+    {
+      "course_code": "301038080",
+      "course_name": "人工智能导论",
+      "class_count": 2,
+      "selected_count": 2
+    },
+    {
+      "course_code": "301038040",
+      "course_name": "计算机网络",
+      "class_count": 2,
+      "selected_count": 1
+    },
+    {
+      "course_code": "301038070",
+      "course_name": "算法设计与分析",
+      "class_count": 2,
+      "selected_count": 1
+    },
+    {
+      "course_code": "301038090",
+      "course_name": "Web 应用开发",
+      "class_count": 2,
+      "selected_count": 1
+    },
+    {
+      "course_code": "301038110",
+      "course_name": "机器学习基础",
+      "class_count": 2,
+      "selected_count": 1
+    },
+    {
+      "course_code": "401038010",
+      "course_name": "信息安全导论",
+      "class_count": 2,
+      "selected_count": 1
+    },
+    {
+      "course_code": "401038020",
+      "course_name": "密码学基础",
+      "class_count": 2,
+      "selected_count": 1
+    },
+    {
+      "course_code": "401038030",
+      "course_name": "网络攻防基础",
+      "class_count": 2,
+      "selected_count": 1
+    },
+    {
+      "course_code": "301038100",
+      "course_name": "编译原理",
+      "class_count": 3,
+      "selected_count": 0
+    }
+  ],
+  "q04": [
+    {
+      "student_no": "2024004",
+      "name": "赵六",
+      "major_name": "软件工程",
+      "avg_score": 88.4,
+      "course_count": 1
+    },
+    {
+      "student_no": "2024002",
+      "name": "李四",
+      "major_name": "软件工程",
+      "avg_score": 85.2,
+      "course_count": 1
+    },
+    {
+      "student_no": "2024005",
+      "name": "钱七",
+      "major_name": "计算机科学与技术",
+      "avg_score": 70.0,
+      "course_count": 1
+    }
+  ],
+  "class_enrollment": [
+    {
+      "class_code": "2026F-301038010-01",
+      "capacity": 45,
+      "selected_count": 3,
+      "remaining": 42,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038010-02",
+      "capacity": 50,
+      "selected_count": 0,
+      "remaining": 50,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038010-03",
+      "capacity": 50,
+      "selected_count": 0,
+      "remaining": 50,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038020-01",
+      "capacity": 2,
+      "selected_count": 2,
+      "remaining": 0,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038020-02",
+      "capacity": 50,
+      "selected_count": 1,
+      "remaining": 49,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038030-01",
+      "capacity": 50,
+      "selected_count": 2,
+      "remaining": 48,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038030-02",
+      "capacity": 50,
+      "selected_count": 1,
+      "remaining": 49,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038040-01",
+      "capacity": 60,
+      "selected_count": 1,
+      "remaining": 59,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038040-02",
+      "capacity": 50,
+      "selected_count": 0,
+      "remaining": 50,
+      "status": "open"
+    },
+    {
+      "class_code": "2026F-301038050-01",
+      "capacity": 50,
+      "selected_count": 2,
+      "remaining": 48,
+      "status": "open"
+    }
+  ]
+}
