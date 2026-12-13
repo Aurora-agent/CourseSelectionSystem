@@ -90,7 +90,7 @@ def main():
         )
         show("选择已满教学班", status, payload)
 
-    # 张三已选课程没有可冲突的空余教学班；用吴十演示时间冲突。
+    # 用吴十演示时间冲突：已选 Web 应用开发 01（周五 8-9 节），再选编译原理 02（周五 8-9 节）。
     conflict_token = login("2024008", "student123")
     status, payload = call("GET", "/api/student/classes?page_size=100", conflict_token)
     classes = payload["results"] if status == 200 else []
@@ -99,7 +99,7 @@ def main():
         status, payload = call(
             "POST", f"/api/student/classes/{comp_02['id']}/select", conflict_token
         )
-        show("吴十选择时间冲突教学班（编译原理 02 与 Web 应用开发 01 同为周五 7-8 节）", status, payload)
+        show("吴十选择时间冲突教学班（编译原理 02 与 Web 应用开发 01 同为周五 8-9 节）", status, payload)
 
     status, payload = call("GET", "/api/student/timetable?week=3", token)
     show("张三第 3 周课表", status, payload)
