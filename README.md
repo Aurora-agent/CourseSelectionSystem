@@ -108,7 +108,6 @@ PUBLIC_API_BASE_URL=http://127.0.0.1:8000/api
 | [`docs/functional-list.md`](docs/functional-list.md) | 功能清单与 SQL 查询清单 |
 | [`docs/demo-data.md`](docs/demo-data.md) | 演示数据规模与已知简化 |
 | [`docs/er-diagram.md`](docs/er-diagram.md) | ER 图 Mermaid 源码与关系说明 |
-| [`docs/ppt/README.md`](docs/ppt/README.md) | 答辩 PPT 结构、素材与重新生成说明 |
 | [`backend/README.md`](backend/README.md) | 后端初始化、接口摘要、演示账号 |
 | [`frontend/README.md`](frontend/README.md) | 前端运行、构建、认证与页面约定 |
 | [`Agent.md`](Agent.md) | 开发者与 AI 编码助手的工作约定 |
@@ -140,22 +139,6 @@ python scripts/demo_api.py
 psql -h localhost -U postgres -d course_selection -f backend/db/demo_queries.sql
 ```
 
-## 答辩材料
-
-- 答辩 PPT：`submission/第16组_答辩PPT.pptx`（9 页正文 + 5 页附录，5 分钟版）
-- 旧版备份：`submission/第16组_答辩PPT_v1_19页.pptx`
-- PPT 预览：`docs/ppt/preview.pdf`
-- ER 图：`docs/er-diagram.md`、`docs/er-diagram.svg`、`docs/er-diagram.png`
-- 重新生成 PPT：
-
-```bash
-cd tools/ppt
-npm install
-node build.js
-```
-
-生成结果写入 `docs/ppt/samples/`（本地产物，不纳入版本库）；需要提交时再复制到 `submission/第16组_答辩PPT.pptx`。封面只写“第16组”，不列成员姓名；不设分工页。
-
 ## 目录结构
 
 ```text
@@ -182,15 +165,11 @@ node build.js
 │       ├── pages/            学生端、教师端、登录页
 │       ├── scripts/          页面脚本
 │       └── styles/           设计 token、全局样式
-├── docs/                     设计文档与视觉参考
-├── submission/               课程设计提交材料
-├── tools/                    提交材料生成脚本
-└── user_docs/                原始作业要求与参考材料（只读）
+└── docs/                     设计文档
 ```
 
 ## 已知限制
 
 - 演示数据中部分教师承担多门不同课程，属于为了让教师端页面有足够数据的简化，说明见 [`docs/demo-data.md`](docs/demo-data.md)。
 - 不包含补考/缓考、GPA/绩点、候补队列、课程评价、公告、考勤、先修课程、学期学分上限、跨院系选课限制、单双周排课、志愿抽签、通知、成绩修改审计、成绩恢复等功能，完整非目标清单见 [`docs/design.md`](docs/design.md) 第 6 节。
-- ER 图见 `docs/er-diagram.md`（同时提供 SVG/PNG）；答辩 PPT 见 `submission/第16组_答辩PPT.pptx`，生成脚本在 `tools/ppt/`。
-- 课程报告见 `submission/第16组_学生选课与成绩管理系统_课程报告.pdf`，同名 DOCX 可编辑。
+- ER 图见 [`docs/er-diagram.md`](docs/er-diagram.md)，同时提供 `docs/er-diagram.svg` 与 `docs/er-diagram.png`。
