@@ -42,7 +42,7 @@ export const PAGE = {
   footerY: 6.95,
 };
 
-export const TOTAL_PAGES = 18;
+export const TOTAL_PAGES = 9;
 
 export function pad2(n) {
   return String(n).padStart(2, "0");

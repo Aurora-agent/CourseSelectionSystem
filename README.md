@@ -142,7 +142,8 @@ psql -h localhost -U postgres -d course_selection -f backend/db/demo_queries.sql
 
 ## 答辩材料
 
-- 答辩 PPT：`submission/第16组_答辩PPT.pptx`（18 页正文 + 2 页附录）
+- 答辩 PPT：`submission/第16组_答辩PPT.pptx`（9 页正文 + 5 页附录，5 分钟版）
+- 旧版备份：`submission/第16组_答辩PPT_v1_19页.pptx`
 - PPT 预览：`docs/ppt/preview.pdf`
 - ER 图：`docs/er-diagram.md`、`docs/er-diagram.svg`、`docs/er-diagram.png`
 - 重新生成 PPT：
@@ -153,7 +154,7 @@ npm install
 node build.js
 ```
 
-生成结果写入 `docs/ppt/samples/`（本地产物，不纳入版本库）；需要提交时再复制到 `submission/第16组_答辩PPT.pptx`。封面成员名单和第 18 页分工占比仍为占位，替换后重新生成即可。
+生成结果写入 `docs/ppt/samples/`（本地产物，不纳入版本库）；需要提交时再复制到 `submission/第16组_答辩PPT.pptx`。封面只写“第16组”，不列成员姓名；不设分工页。
 
 ## 目录结构
 
@@ -192,4 +193,4 @@ node build.js
 - 演示数据中部分教师承担多门不同课程，属于为了让教师端页面有足够数据的简化，说明见 [`docs/demo-data.md`](docs/demo-data.md)。
 - 不包含补考/缓考、GPA/绩点、候补队列、课程评价、公告、考勤、先修课程、学期学分上限、跨院系选课限制、单双周排课、志愿抽签、通知、成绩修改审计、成绩恢复等功能，完整非目标清单见 [`docs/design.md`](docs/design.md) 第 6 节。
 - ER 图见 `docs/er-diagram.md`（同时提供 SVG/PNG）；答辩 PPT 见 `submission/第16组_答辩PPT.pptx`，生成脚本在 `tools/ppt/`。
-- 课程报告尚未撰写。
+- 课程报告见 `submission/第16组_学生选课与成绩管理系统_课程报告.pdf`，同名 DOCX 可编辑。
