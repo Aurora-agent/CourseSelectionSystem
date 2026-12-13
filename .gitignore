@@ -37,8 +37,12 @@ Desktop.ini
 *.log
 *.stackdump
 .claude/
-
-# PPT 本地生成产物（提交版在 submission/）
-docs/ppt/samples/
-submission/
 .serena/
+
+# 本地工具与答辩材料（只保留在本地，不提交）
+tools/
+submission/
+docs/ppt/
+docs/design-assets/
+docs/frontend-design-proposals.md
+user_docs/
