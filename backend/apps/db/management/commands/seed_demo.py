@@ -219,6 +219,12 @@ class Command(BaseCommand):
             for course_key, section in specs:
                 self._enroll(classes[(course_key, section)], students[student_no])
 
+        # 张三保留两条退课记录，用于报告的数据样例和退课演示。
+        self._drop(classes[("DB", 1)], students["2024001"])
+        self._enroll(classes[("DB", 1)], students["2024001"])
+        self._enroll(classes[("NET", 1)], students["2024001"])
+        self._drop(classes[("NET", 1)], students["2024001"])
+
         # ---- 当前学期成绩：数据库原理-01 用于演示总评计算与未录完 ----
         db_items = list(classes[("DB", 1)].grade_items.order_by("sort_order"))
         db_enrollments = {
@@ -488,5 +494,14 @@ class Command(BaseCommand):
         with connection.cursor() as cursor:
             cursor.execute(
                 "SELECT fn_select_class(%s, %s)",
+                [student.id, teaching_class.id],
+            )
+
+    def _drop(self, teaching_class, student):
+        from django.db import connection
+
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT fn_drop_class(%s, %s)",
                 [student.id, teaching_class.id],
             )
