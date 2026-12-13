@@ -35,6 +35,7 @@ Desktop.ini
 # 临时文件与本地工具
 .design-tmp/
 *.log
+*.stackdump
 .claude/
 
 # PPT 本地生成产物（提交版在 submission/）
